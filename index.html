@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.hyperliquid.xyz; script-src 'sha256-40A8Q7gEPGF1uXX/EPjGHlY6SmP35/4vDYVWyirPeVQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e1116">
+<title>Poursuite ALO · Hyperliquid</title>
+<style>
+  :root {
+    --fond: #0e1116; --carte: #171c24; --trait: #262d38; --texte: #e8edf3; --doux: #8d98a7;
+    --vente: #ff5f5f; --vente-fond: #3a1a1d; --achat: #2fd08f; --achat-fond: #12342a;
+    --alerte: #f3b94d; --alerte-fond: #3a2d10; --rayon: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 0 14px calc(28px + env(safe-area-inset-bottom)); max-width: 520px; margin-inline: auto; }
+  h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .01em; white-space: nowrap; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: var(--doux); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  header { display: flex; align-items: center; gap: 8px; padding: 14px 0 10px; position: sticky; top: 0; background: var(--fond); z-index: 2; }
+  header .pousse { flex: 1; }
+  .pastille { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; letter-spacing: .04em; }
+  .pastille.simu { background: var(--alerte-fond); color: var(--alerte); }
+  .pastille.reel { background: var(--vente-fond); color: var(--vente); }
+  button { font: inherit; color: inherit; border: 0; border-radius: 12px; background: var(--trait); padding: 0 14px; min-height: 46px; cursor: pointer; touch-action: manipulation; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.petit { min-height: 38px; font-size: 14px; padding: 0 12px; }
+  header button.petit { font-size: 13px; padding: 0 10px; }
+  button.plein { width: 100%; font-weight: 700; font-size: 17px; min-height: 56px; }
+  button.vendre { background: var(--vente); color: #1b0507; }
+  button.acheter { background: var(--achat); color: #03170f; }
+  button.neutre { background: #e8edf3; color: #10141a; }
+  button.danger { background: var(--vente); color: #1b0507; }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px; margin-bottom: 12px; }
+  .marche { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .marche label { margin: 0; flex: none; }
+  select { flex: 1; font: inherit; font-size: 17px; font-weight: 650; color: var(--texte); background: var(--fond); border: 1px solid var(--trait); border-radius: 12px; padding: 0 12px; min-height: 46px; }
+  .prix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .prix div span { display: block; font-size: 12px; color: var(--doux); }
+  .prix div b { font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 650; }
+  .prix .a b { color: var(--achat); } .prix .v b { color: var(--vente); }
+  .ligne { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--trait); font-size: 15px; }
+  .ligne:first-child { border-top: 0; }
+  .ligne span:first-child { color: var(--doux); flex: none; }
+  .ligne span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .doux { color: var(--doux); } .petit-texte { font-size: 13px; }
+  .sens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .sens button { min-height: 54px; font-weight: 700; background: var(--fond); border: 1px solid var(--trait); color: var(--doux); }
+  .sens button[aria-pressed="true"].v { background: var(--vente-fond); border-color: var(--vente); color: var(--vente); }
+  .sens button[aria-pressed="true"].a { background: var(--achat-fond); border-color: var(--achat); color: var(--achat); }
+  label { display: block; font-size: 13px; color: var(--doux); margin: 10px 0 5px; }
+  input[type=text], input[type=password] { width: 100%; font: inherit; font-size: 18px; color: var(--texte); background: var(--fond); border: 1px solid var(--trait);
+    border-radius: 12px; padding: 12px; min-height: 50px; font-variant-numeric: tabular-nums; }
+  input:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+  .puces { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .puces button { flex: 1; min-width: 60px; min-height: 42px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .coche { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 15px; color: var(--texte); min-height: 44px; }
+  .coche input { width: 22px; height: 22px; accent-color: var(--achat); flex: none; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  details { margin: 6px 0 12px; }
+  summary { cursor: pointer; color: var(--doux); font-size: 14px; padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(-45deg); transition: transform .15s; flex: none; }
+  details[open] > summary::before { transform: rotate(45deg); }
+  details.carte { padding: 4px 14px; } details.carte[open] { padding-bottom: 14px; }
+  .message { border-radius: 12px; padding: 11px 13px; font-size: 14px; margin: 10px 0; }
+  .message.alerte { background: var(--alerte-fond); color: var(--alerte); }
+  .message.erreur { background: var(--vente-fond); color: #ffb4b4; }
+  .message.bon { background: var(--achat-fond); color: #a8f0d0; }
+  .jauge { height: 10px; background: var(--fond); border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+  .jauge i { display: block; height: 100%; width: 0; background: var(--achat); transition: width .3s; }
+  .gros { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  dialog { background: var(--carte); color: var(--texte); border: 1px solid var(--trait); border-radius: 18px; padding: 18px; width: min(480px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; }
+  dialog::backdrop { background: rgba(0, 0, 0, .65); }
+  dialog h3 { margin: 0 0 12px; font-size: 19px; }
+  .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 16px; }
+  #journal { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--doux); white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .jauge i { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Poursuite ALO</h1>
+  <span class="pousse"></span>
+  <span id="pastille" class="pastille simu">SIMULATION</span>
+  <button id="btnVerrou" class="petit" hidden>Verrouiller</button>
+  <button id="btnReglages" class="petit">Réglages</button>
+</header>
+
+<div id="bandeauReprise" class="message alerte" hidden>
+  <div id="repriseTexte"></div>
+  <div class="actions"><button id="repriseGarder" class="petit">Le garder</button><button id="repriseAnnuler" class="petit danger">Annuler cet ordre</button></div>
+</div>
+<div id="bandeauHorsLigne" class="message erreur" hidden></div>
+
+<section class="carte" aria-label="Marché">
+  <div class="marche"><label for="marche">Marché</label><select id="marche" aria-label="Marché"><option>BTC</option></select></div>
+  <div class="prix">
+    <div class="a"><span>Meilleur achat</span><b id="pxAchat">—</b></div>
+    <div class="v"><span>Meilleure vente</span><b id="pxVente">—</b></div>
+  </div>
+  <div style="margin-top:10px">
+    <div class="ligne"><span>Position</span><span id="posTexte">—</span></div>
+    <div class="ligne"><span>Ordres ouverts</span><span id="ordresTexte">—</span></div>
+  </div>
+</section>
+
+<section id="vueOrdre" class="carte" aria-label="Nouvel ordre">
+  <div class="sens">
+    <button id="sensVente" class="v" aria-pressed="true">Vendre (short)</button>
+    <button id="sensAchat" class="a" aria-pressed="false">Acheter (long)</button>
+  </div>
+  <label for="taille" id="tailleLabel">Taille en BTC</label>
+  <input id="taille" type="text" inputmode="decimal" autocomplete="off" placeholder="0,25">
+  <div class="puces" id="puces"></div>
+  <label class="coche"><input id="reduire" type="checkbox"> Réduire seulement (ne peut pas ouvrir de position)</label>
+  <div id="apercu" class="petit-texte doux" style="min-height:40px;margin-top:6px"></div>
+  <details>
+    <summary>Garde-fous de cet ordre</summary>
+    <div class="deux">
+      <div><label for="ecart">Écart maximal (%)</label><input id="ecart" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="duree">Durée maximale (s)</label><input id="duree" type="text" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <p class="petit-texte doux" style="margin:8px 0 0">La poursuite s'arrête si le prix s'éloigne de plus que l'écart dans le mauvais sens, ou après la durée. Ce qui est déjà rempli reste rempli.</p>
+  </details>
+  <div id="erreurOrdre" class="message erreur" hidden></div>
+  <button id="btnPreparer" class="plein vendre">Préparer la vente</button>
+</section>
+
+<section id="vuePoursuite" class="carte" hidden aria-label="Poursuite en cours" aria-live="polite">
+  <h2 id="pTitre">Poursuite en cours</h2>
+  <div class="gros" id="pRempli">0 / 0</div>
+  <div class="jauge"><i id="pJauge"></i></div>
+  <div class="ligne"><span>Ordre au carnet</span><span id="pOrdre">—</span></div>
+  <div class="ligne"><span>Replacements</span><span id="pReplace">0</span></div>
+  <div class="ligne"><span>Abandon si le prix passe</span><span id="pLimite">—</span></div>
+  <div class="ligne"><span>Temps restant</span><span id="pTemps">—</span></div>
+  <p class="petit-texte doux">Garde cette page à l'écran. Si tu changes d'application, la poursuite s'arrête et l'ordre en attente est annulé.</p>
+  <button id="btnArreter" class="plein danger">Arrêter et annuler l'ordre</button>
+</section>
+
+<section id="vueFin" class="carte" hidden aria-label="Résultat" aria-live="polite">
+  <h2>Résultat</h2>
+  <div class="gros" id="fTitre"></div>
+  <div id="fDetail" class="message" hidden></div>
+  <div id="fLignes" style="margin-top:8px"></div>
+  <button id="btnNouveau" class="plein neutre" style="margin-top:14px">Nouvel ordre</button>
+</section>
+
+<details class="carte">
+  <summary>Journal</summary>
+  <div id="journal"></div>
+  <button id="btnViderJournal" class="petit" style="margin-top:10px">Vider le journal</button>
+</details>
+
+<dialog id="dlgConfirmer" aria-labelledby="cTitre">
+  <h3 id="cTitre"></h3>
+  <div id="cLignes"></div>
+  <div id="cAvert" class="message alerte" hidden></div>
+  <div class="actions"><button id="cRetour">Retour</button><button id="cEnvoyer" class="vendre" style="font-weight:700">Envoyer</button></div>
+</dialog>
+
+<dialog id="dlgCode" aria-labelledby="kTitre">
+  <h3 id="kTitre">Déverrouiller la clé</h3>
+  <label for="codeSaisi">Ton code</label>
+  <input id="codeSaisi" type="password" autocomplete="off">
+  <div id="codeErreur" class="message erreur" hidden></div>
+  <div class="actions"><button id="codeRetour">Retour</button><button id="codeValider" class="neutre" style="font-weight:700">Déverrouiller</button></div>
+</dialog>
+
+<dialog id="dlgReglages" aria-labelledby="rTitre">
+  <h3 id="rTitre">Réglages</h3>
+  <h2>Compte</h2>
+  <label for="rCompte">Adresse de ton compte Hyperliquid (le compte principal, pas le portefeuille API)</label>
+  <input id="rCompte" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:13px">
+
+  <h2 style="margin-top:18px">Portefeuille API</h2>
+  <div id="rEtatCle" class="message alerte"></div>
+  <label for="rCle">Clé privée du portefeuille API (jamais celle de ton portefeuille principal)</label>
+  <input id="rCle" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…">
+  <div class="deux">
+    <div><label for="rCode">Code (6 caractères au moins)</label><input id="rCode" type="password" autocomplete="new-password"></div>
+    <div><label for="rCode2">Encore une fois</label><input id="rCode2" type="password" autocomplete="new-password"></div>
+  </div>
+  <p class="petit-texte doux" style="margin:8px 0 0">La clé est chiffrée avec ton code et rangée dans ce navigateur. Elle n'est envoyée nulle part : seules les signatures partent vers Hyperliquid.</p>
+  <div class="actions" style="grid-template-columns:1fr 1fr"><button id="rOublier" class="petit">Oublier la clé</button><button id="rEnregistrerCle" class="petit neutre">Vérifier et enregistrer la clé</button></div>
+
+  <h2 style="margin-top:18px">Garde-fous</h2>
+  <div class="deux">
+    <div><label for="rMontantMax">Montant maximal par ordre ($)</label><input id="rMontantMax" type="text" inputmode="numeric" autocomplete="off"></div>
+    <div><label for="rVerrou">Verrouillage auto (min)</label><input id="rVerrou" type="text" inputmode="numeric" autocomplete="off"></div>
+  </div>
+  <label class="coche"><input id="rSimu" type="checkbox"> Mode simulation (rien n'est envoyé à Hyperliquid)</label>
+  <div id="rMessage" class="message" hidden></div>
+  <p id="rStockage" class="petit-texte doux"></p>
+  <div class="actions"><button id="rFermer">Fermer</button><button id="rEnregistrer" class="neutre" style="font-weight:700">Enregistrer</button></div>
+</dialog>
+
+<script>
+(()=>{var ro=Object.defineProperty;var oo=(e,n,r)=>n in e?ro(e,n,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[n]=r;var D=(e,n,r)=>oo(e,typeof n!="symbol"?n+"":n,r);var fo=e=>e/2**32|0,so=e=>e>>>0;function Zn(e,n,r,t){let o=fo(r),f=so(r);e.setUint32(n,t?f:o,t),e.setUint32(n+4,t?o:f,t)}function _e(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}var oe=e=>e?`"${e}" `:"",en=(e,n)=>Object.prototype.hasOwnProperty.call(e,n);function At(e,n=""){if(typeof e!="number")throw new TypeError(oe(n)+"expected number, got "+typeof e);if(!Number.isSafeInteger(e)||e<0)throw new RangeError(oe(n)+"expected integer >= 0, got "+e);return e}function ee(e,n="outputLen"){if(At(e,n),e>=2**29)throw new RangeError(oe(n)+"expected fewer than 2^29 bytes");return e}function nn(e,n=""){if(typeof e!="boolean")throw new TypeError(oe(n)+"expected boolean, got type="+typeof e);return e}function jt(e,n,r=""){if(_e(e)&&(n===void 0||e.length===n))return e;n!==void 0&&At(n,"length");let t=_e(e),o=n!==void 0?` of length ${n}`:"",f=t?`length=${e.length}`:`type=${typeof e}`,i=oe(r)+"expected Uint8Array"+o+", got "+f;throw t?new RangeError(i):new TypeError(i)}function fe(e){if(typeof e!="function"||typeof e.create!="function")throw new TypeError("expected hash wrapped by utils.createHasher");if(Object.prototype.hasOwnProperty.call(e,"tupleMode")&&e.tupleMode)throw new TypeError("expected a byte-stream hash");if(At(e.outputLen),At(e.blockLen),e.outputLen<1||e.blockLen<1)throw new Error("hash blockLen / outputLen must be >= 1")}var io=(e,n)=>{if(e===null||typeof e!="object"||Array.isArray(e)||Object.prototype.toString.call(e)!=="[object Object]")throw new TypeError(oe(n==="object"?"":n)+"expected object, got type="+typeof e)},$n=(e,n)=>{if(io(e,n),ArrayBuffer.isView(e))throw new TypeError(`"${n}" expected object, got ArrayBuffer view`);if(en(e,"__proto__"))throw new TypeError(`"${n}.__proto__" is not allowed`)};function qt(e,n=!0){if(n!==!0&&n!==!1)throw new TypeError('"checkFinished" expected boolean, got type='+typeof n);if(e.destroyed)throw new Error("hash was destroyed");if(n&&e.finished)throw new Error("digest() was already called")}function se(e,n){jt(e,void 0,"output");let r=n.outputLen;if(!(e.length>=r))throw new RangeError('"output" expected length >= '+r)}function Xn(e){return new Int32Array(e.buffer,e.byteOffset,Math.floor(e.byteLength/4))}function Mt(...e){for(let n=0;n<e.length;n++)e[n].fill(0)}function pe(e){return new DataView(e.buffer,e.byteOffset,e.byteLength)}var rn=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function co(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function ao(e){for(let n=0;n<e.length;n++)e[n]=co(e[n]);return e}var ye=rn?e=>e:ao,Wn=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",uo=Array.from({length:256},(e,n)=>n.toString(16).padStart(2,"0"));function Te(e){if(jt(e),Wn)return e.toHex();let n=[],r="";for(let t of e)n.push(uo[t]),n.length===4096&&(r+=n.join(""),n.length=0);return r+n.join("")}function Yn(e){return e>=48&&e<=57?e-48:e>=65&&e<=70?e-55:e>=97&&e<=102?e-87:void 0}function on(e){if(typeof e!="string")throw new TypeError("hex string expected, got "+typeof e);if(Wn)try{return Uint8Array.fromHex(e)}catch(o){throw o instanceof SyntaxError?new RangeError(o.message):o}let n=e.length,r=n/2;if(n%2)throw new RangeError("hex string expected, got unpadded hex of length "+n);let t=new Uint8Array(r);for(let o=0,f=0;o<r;o++,f+=2){let i=Yn(e.charCodeAt(f)),s=Yn(e.charCodeAt(f+1));if(i===void 0||s===void 0){let c=e[f]+e[f+1];throw new RangeError('hex string expected, got non-hex character "'+c+'" at index '+f)}t[o]=i*16+s}return t}function lo(e){let n=globalThis;if(typeof n.scheduler?.yield=="function"){let r=n.scheduler.yield();return e&&r.catch(e),r}return new Promise(r=>n.setTimeout(r,0))}async function Gn(e,n,r,t){if(At(e,"iters"),At(n,"tick"),typeof r!="function")throw new TypeError("callback must be a function");let o=Date.now();for(let f=0;f<e;f++){r(f);let i=Date.now()-o;i>=0&&i<n||(await lo(t),o=Date.now())}}function ho(e){if(typeof e!="string")throw new TypeError("string expected");let n=new TextEncoder().encode(e);try{return new Uint8Array(n)}finally{Mt(n)}}function fn(e,n=""){return typeof e=="string"?ho(e):jt(e,void 0,n)}function Qn(...e){let n=0;for(let t=0;t<e.length;t++){let o=e[t];jt(o),n+=o.length}let r=new Uint8Array(n);for(let t=0,o=0;t<e.length;t++){let f=e[t];r.set(f,o),o+=f.length}return r}function sn(e,n,r="opts",t=[]){$n(e,"defaults"),n!==void 0&&$n(n,r);let o=Object.assign(Object.create(null),e,n);if(n===void 0)return o;let f=Object.getPrototypeOf(n);if((f===Object.prototype||f===null)&&Object.getOwnPropertyNames(n).length===Object.keys(n).length)return o;for(let i of t.concat(Object.keys(e)))if(en(n,i))Object.prototype.propertyIsEnumerable.call(n,i)||(o[i]=n[i]);else if(i in n){for(let s=f;s!==null;s=Object.getPrototypeOf(s))if(en(s,i)){if(s===Object.prototype)break;throw new TypeError(`"${i}" option must be an own property`)}}return o}function Jn(e,n){try{return ee(e.outputLen),e.update(n).digest()}catch(r){throw e.destroy(),r}}function cn(e){let n;try{return n=new Uint8Array(ee(e.outputLen)),e.digestInto(n),n}catch(r){throw n&&Mt(n),e.destroy(),r}}function ke(e,n,r,t=!1){let o=Uint8Array.prototype,f=Object.getPrototypeOf,i=ArrayBuffer.isView,s=Object.prototype.hasOwnProperty,c=Object.getOwnPropertyDescriptor(f(o),Symbol.toStringTag).get;return Object.freeze(Object.assign((u,l)=>t&&l!==void 0||!i(u)||f(u)!==o||c.call(u)!=="Uint8Array"||s.call(u,"length")||s.call(u,"buffer")||s.call(u,"byteOffset")||s.call(u,"byteLength")||u.length>n?e(u,l):r(u,u.length),e))}function xo(e,n,r){let t=n(void 0);return e.outputLen=t.outputLen,e.blockLen=t.blockLen,e.canXOF=t.canXOF,e.create=o=>n(o),r&&Object.assign(e,r),Object.freeze(e)}function ve(e,n){return xo((t,o)=>{let f=e(o);try{return f.update(t).digest()}catch(i){throw f.destroy(),i}},e,n)}function tr(e=32){At(e,"bytesLength");let n=typeof globalThis=="object"?globalThis.crypto:null;if(typeof n?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(e>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${e}`);return n.getRandomValues(new Uint8Array(e))}var an=e=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});var Re=class{constructor(n,r,t,o){D(this,"blockLen");D(this,"outputLen");D(this,"canXOF",!1);D(this,"padOffset");D(this,"isLE");D(this,"buffer");D(this,"view");D(this,"finished",!1);D(this,"length",0);D(this,"pos",0);D(this,"destroyed",!1);At(n,"blockLen"),At(r,"outputLen"),At(t,"padOffset"),nn(o,"isLE"),this.blockLen=n,this.outputLen=r,this.padOffset=t,this.isLE=o,this.buffer=new Uint8Array(n),this.view=pe(this.buffer)}update(n){qt(this),jt(n);let{view:r,buffer:t,blockLen:o}=this,f=n.length,i=!1;for(let s=0;s<f;){let c=Math.min(o-this.pos,f-s);if(c===o){if(f-s<2*o&&n.byteLength-s>=o){t.set(f===o?n:n.subarray(s,s+o)),this.process(r,0),t.fill(0),s+=o,i=!0;continue}let a=pe(n);for(;o<=f-s;s+=o)this.process(a,s);i=!0;continue}t.set(s===0&&c===f?n:n.subarray(s,s+c),this.pos),this.pos+=c,s+=c,this.pos===o&&(this.process(r,0),this.pos=0,i=!0)}return this.length+=n.length,i&&this.roundClean(),this}digestInto(n){qt(this),se(n,this),this.finished=!0;let{buffer:r,view:t,blockLen:o,isLE:f}=this,{pos:i}=this;r[i++]=128,r.fill(0,i),this.padOffset>o-i&&(this.process(t,0),r.fill(0)),Zn(t,o-8,this.length*8,f),this.process(t,0),this.roundClean();let s=this.outputLen,c=s/4,a=this.get();if(s%4||c>a.length)throw new Error("invalid outputLen");for(let u=0,l=0;u<c;u++,l+=4){let h=a[u];f?(n[l]=h,n[l+1]=h>>>8,n[l+2]=h>>>16,n[l+3]=h>>>24):(n[l]=h>>>24,n[l+1]=h>>>16,n[l+2]=h>>>8,n[l+3]=h)}}digest(){let{buffer:n,outputLen:r}=this;this.digestInto(n);let t=n.slice(0,r);return this.destroy(),t}_cloneIntoMeta(n){let{buffer:r,length:t,finished:o,destroyed:f,pos:i}=this;return n.destroyed=f,n.finished=o,n.length=t,n.pos=i,i&&n.buffer.set(r),n}clone(){return this._cloneInto()}};function un(e,n,r){let t=0;for(let o=2,f=0;f<e.length;o++){let i=2;for(;o%i;)i++;if(i===o){let s=n(o)%1*4294967296|0;e[f++]=s,t=(t<<5)-t+s|0}}if(t!==r)throw new Error("invalid SHA2 constants");return e}var ln=un(new Uint32Array(8),Math.sqrt,-1516613119);var er=un(new Int32Array(64),Math.cbrt,-366505483),Se=new Int32Array(new ArrayBuffer(64)),hn=!1;function po(e,n,r){e[n]=r>>>24,e[n+1]=r>>>16,e[n+2]=r>>>8,e[n+3]=r}var yo=new Int32Array(8);function nr(e,n){let r=e[0],t=e[1],o=e[2],f=e[3],i=e[4],s=e[5],c=e[6],a=e[7],u=0,l=0;for(let h=0;h<64;h+=2){let d=h&15,x=n[d];if(h>=16){let R=n[d+1&15],S=n[d+14&15];x=(x+((R>>>7|R<<25)^(R>>>18|R<<14)^R>>>3)|0)+(n[d+9&15]+((S>>>17|S<<15)^(S>>>19|S<<13)^S>>>10)|0)|0,n[d]=x}u=((a+er[h]|0)+x|0)+(c^i&(s^c))|0,u=u+((i>>>6|i<<26)^(i>>>11|i<<21)^(i>>>25|i<<7))|0,l=((r>>>2|r<<30)^(r>>>13|r<<19)^(r>>>22|r<<10))+(r&t^o&(r^t))|0,a=c,c=s,s=i,i=f+u|0,f=o,o=t,t=r,r=u+l|0;let b=h+1&15,y=n[b];if(h>=16){let R=n[b+1&15],S=n[b+14&15];y=(y+((R>>>7|R<<25)^(R>>>18|R<<14)^R>>>3)|0)+(n[b+9&15]+((S>>>17|S<<15)^(S>>>19|S<<13)^S>>>10)|0)|0,n[b]=y}u=((a+er[h+1]|0)+y|0)+(c^i&(s^c))|0,u=u+((i>>>6|i<<26)^(i>>>11|i<<21)^(i>>>25|i<<7))|0,l=((r>>>2|r<<30)^(r>>>13|r<<19)^(r>>>22|r<<10))+(r&t^o&(r^t))|0,a=c,c=s,s=i,i=f+u|0,f=o,o=t,t=r,r=u+l|0}e[0]=r+e[0]|0,e[1]=t+e[1]|0,e[2]=o+e[2]|0,e[3]=f+e[3]|0,e[4]=i+e[4]|0,e[5]=s+e[5]|0,e[6]=c+e[6]|0,e[7]=a+e[7]|0}function go(e,n,r,t,o,f){f.set(r);for(let s=0;;s+=64){let c=Math.min(64,Math.max(0,n-s)),a=0;for(;a+4<=c;a+=4){let d=s+a;o[a>>>2]=e[d]<<24|e[d+1]<<16|e[d+2]<<8|e[d+3]}for(let d=a>>>2;d<16;d++)o[d]=0;let u=0,l=24;for(;a<c;a++,l-=8)u|=e[s+a]<<l;n>=s&&c<64&&(o[a>>>2]=u|128<<l);let h=n-s<56;if(h&&(o[15]=n*8),nr(f,o),h)break}let i=new Uint8Array(t);for(let s=0;s<t;s+=4)po(i,s,f[s>>>2]);return i}function wo(e,n,r,t){let o=!hn,f=o?Se:new Int32Array(16),i=o?yo:new Int32Array(8);o&&(hn=!0);try{return go(e,n,r,t,f,i)}finally{for(let s=0;s<16;s++)f[s]=0;for(let s=0;s<8;s++)i[s]=0;o&&(hn=!1)}}function bo(e,n){let r=e.outputLen;return ke(e,119,(t,o)=>wo(t,o,n,r))}var dn=class extends Re{constructor(r,t){super(64,r,8,!1);D(this,"S");let o=new Int32Array(8);o.set(t),this.S=o}get(){return this.S}_cloneInto(r){return(r||(r=new this.constructor)).S.set(this.S),this._cloneIntoMeta(r)}process(r,t){for(let o=0;o<16;o++,t+=4)Se[o]=r.getInt32(t,!1);nr(this.S,Se)}roundClean(){for(let r=0;r<16;r++)Se[r]=0}destroy(){this.destroyed=!0,this.buffer.fill(0);for(let r=0;r<8;r++)this.S[r]=0}},xn=class extends dn{constructor(){super(32,ln)}};var Le=bo(ve(()=>new xn,an(1)),ln);function Ne(e,n,r=()=>{}){if(!Array.isArray(e))throw new TypeError(`"${n}" expected array, got type=${typeof e}`);for(let t=0;t<e.length;t++)r(e[t],`${n}[${t}]`);return e}var Tt=(e,n,r)=>jt(e,n,r),Gt=At;function fr(e,n=""){if(typeof e!="string"){let r=n&&`"${n}" `;throw new TypeError(r+"expected string, got type="+typeof e)}return e}function Xt(e,n="object"){if(e===null||typeof e!="object"||Array.isArray(e)||ArrayBuffer.isView(e)||Object.prototype.toString.call(e)!=="[object Object]")throw new TypeError(n==="object"?"expected valid options object":`"${n}" expected object, got type=${typeof e}`);return e}var rr=(e,n)=>Object.prototype.hasOwnProperty.call(e,n);function Bt(e,n){let r=e;if(rr(r,n))return e[n];if(n in r){for(let t=Object.getPrototypeOf(r);t!==null;t=Object.getPrototypeOf(t))if(rr(t,n)){if(t===Object.prototype)return;throw new TypeError(`param "${String(n)}" is invalid: expected own property`)}}}function ne(e,n){if(typeof e!="function")throw new TypeError(`"${n}" is invalid: expected function, got ${typeof e}`);return e}var pn=Te,Zt=(...e)=>Qn(...e),je=e=>on(e),ie=_e,Fe=e=>tr(e),Ue=BigInt(0),or=BigInt(1),mo=e=>e?`"${e}" `:"";function Ut(e,n=""){if(typeof e!="boolean")throw new TypeError(mo(n)+"expected boolean, got type="+typeof e);return e}function He(e){if(typeof e=="bigint"){if(!Wt(e))throw new RangeError("positive bigint expected, got "+e)}else Gt(e);return e}function ge(e,n=""){if(typeof e!="number"){let r=n&&`"${n}" `;throw new TypeError(r+"expected number, got type="+typeof e)}if(!Number.isSafeInteger(e)){let r=n&&`"${n}" `;throw new RangeError(r+"expected safe integer, got "+e)}}function we(e){let n=He(e).toString(16);return n.length&1?"0"+n:n}function sr(e){if(typeof e!="string")throw new TypeError("hex string expected, got "+typeof e);return e===""?Ue:BigInt("0x"+e)}function Vt(e){return sr(Te(e))}function yn(e){return sr(Te(Eo(jt(e)).reverse()))}function De(e,n){if(At(n),n===0)throw new Error("zero output length is invalid");e=He(e);let r=n*2,t=e.toString(16);if(t.length>r)throw new RangeError("number is too large");return on(t.padStart(r,"0"))}function gn(e,n){return De(e,n).reverse()}function Eo(e){return Uint8Array.from(Tt(e))}function Wt(e){return typeof e=="bigint"&&Ue<=e}function wn(e,n,r){return Wt(e)&&Wt(n)&&Wt(r)&&n<=e&&e<r}function bn(e,n,r,t){if(!wn(n,r,t))throw new RangeError("expected valid "+e+": "+r+" <= n < "+t+", got "+n)}function ce(e){if(e<Ue)throw new Error("expected non-negative bigint, got "+e);return e===Ue?0:e.toString(2).length}var be=e=>(Gt(e,"n"),(or<<BigInt(e))-or);function ir(e,n,r){if(At(e,"hashLen"),At(n,"qByteLen"),typeof r!="function")throw new TypeError("hmacFn must be a function");let t=y=>new Uint8Array(y),o=Uint8Array.of(),f=Uint8Array.of(0),i=Uint8Array.of(1),s=1e3,c=t(e),a=t(e),u=0,l=()=>{c.fill(1),a.fill(0),u=0},h=(...y)=>r(a,Zt(c,...y)),d=(y=o)=>{a=h(f,y),c=h(),y.length!==0&&(a=h(i,y),c=h())},x=()=>{if(u++>=s)throw new Error("drbg: tried max amount of iterations");let y=0,R=[];for(;y<n;){c=h();let S=c.slice();R.push(S),y+=c.length}return Zt(...R)};return(y,R)=>{l(),d(y);let S;for(;(S=R(x()))===void 0;)d();return l(),S}}function Pt(e,n={},r={},t="object"){Xt(e,t),Xt(n,"fields"),Xt(r,"optFields");function o(i,s,c){let a=t==="object"?`param "${String(i)}"`:`"${t}.${String(i)}"`,u;if(!c&&s==="function")u=e[i];else try{u=Bt(e,i)}catch{throw new TypeError(`${a} is invalid: expected own property`)}if(c&&u===void 0)return;let l=typeof u;if(l!==s||u===null)throw new TypeError(`${a} is invalid: expected ${s}, got ${l}`)}let f=(i,s)=>Object.entries(i).forEach(([c,a])=>o(c,a,s));f(n,!1),f(r,!0)}var kt=BigInt(0),wt=BigInt(1),Qt=BigInt(2),lr=BigInt(3),mn=BigInt(4),hr=BigInt(5),Bo=BigInt(7),dr=BigInt(8),Oo=BigInt(9),Ao=BigInt(15),xr=BigInt(16),Io=BigInt("0x10000000000000000");function Ft(e,n){if(n<=kt)throw new Error("mod: expected positive modulus, got "+n);let r=e%n;return r>=kt?r:n+r}function pr(e,n,r){if(r<=wt)throw new Error("pow: expected modulus > 1, got "+r);if(typeof n!="bigint")throw new TypeError("invalid exponent: expected bigint, got "+typeof n);if(n<kt)throw new Error("invalid exponent, negatives unsupported");if(n===kt)return wt;if(n===wt)return e;let t=e%r;if(t<kt&&(t+=r),n<Io){let s=wt;for(;n>kt;)n&wt&&(s=s*t%r),t=t*t%r,n>>=wt;return s}let o=[];for(;n>kt;)o.push(Number(n&Ao)),n>>=mn;let f=new Array(16);f[0]=wt,f[1]=t;for(let s=2;s<16;s++)f[s]=f[s-1]*t%r;let i=f[o[o.length-1]];for(let s=o.length-2;s>=0;s--){i=i*i%r,i=i*i%r,i=i*i%r,i=i*i%r;let c=o[s];c!==0&&(i=i*f[c]%r)}return i}function Ht(e,n,r){if(r<=wt)throw new Error("pow2: expected modulus > 1, got "+r);if(n<kt)throw new Error("pow2: expected non-negative exponent, got "+n);let t=e;for(;n-- >kt;)t*=t,t%=r;return t}function cr(e,n){if(e===kt)throw new Error("invert: expected non-zero number");if(n<=wt)throw new Error("invert: expected modulus > 1, got "+n);let r=Ft(e,n),t=n,o=kt,f=wt;for(;r!==kt;){let s=t/r,c=t-r*s,a=o-f*s;t=r,r=c,o=f,f=a}if(t!==wt)throw new Error("invert: does not exist");return Ft(o,n)}function yr(e,n){if(n<=wt)throw new Error("invertCt: expected prime modulus > 1, got "+n);let r=Ft(e,n);if(r===kt)throw new Error("invertCt: expected non-zero number");let t=pr(r,n-Qt,n);if(Ft(r*t,n)!==wt)throw new Error("invertCt: does not exist");return t}function En(e,n,r){let t=e;if(!t.eql(t.sqr(n),r))throw new Error("Cannot find square root")}function Bn(e,n){if((e&wt)===kt)throw new Error(n+": expected odd modulus, got "+e)}function gr(e,n){let r=e,t=(r.ORDER+wt)/mn,o=r.pow(n,t);return En(r,o,n),o}function _o(e,n){let r=e,t=(r.ORDER-hr)/dr,o=r.mul(n,Qt),f=r.pow(o,t),i=r.mul(n,f),s=r.mul(r.mul(i,Qt),f),c=r.mul(i,r.sub(s,r.ONE));return En(r,c,n),c}function To(e){let n=ue(e),r=wr(e),t=r(n,n.neg(n.ONE)),o=r(n,t),f=r(n,n.neg(t)),i=(e+Bo)/xr;return((s,c)=>{let a=s,u=a.pow(c,i),l=a.mul(u,t),h=a.mul(u,o),d=a.mul(u,f),x=a.eql(a.sqr(l),c),b=a.eql(a.sqr(h),c);u=a.cmov(u,l,x),l=a.cmov(d,h,b);let y=a.eql(a.sqr(l),c),R=a.cmov(u,l,y);return En(a,R,c),R})}function wr(e){if(e<lr)throw new Error("sqrt is not defined for small field");Bn(e,"tonelliShanks");let n=e-wt,r=0;for(;n%Qt===kt;)n/=Qt,r++;let t=Qt,o=ue(e);for(;ar(o,t)===1;)if(t++>1e3)throw new Error("Cannot find square root: probably non-prime P");if(r===1)return gr;let f=o.pow(t,n),i=(n+wt)/Qt;return function(c,a){let u=c;if(u.is0(a))return a;if(ar(u,a)!==1)throw new Error("Cannot find square root");let l=r,h=u.mul(u.ONE,f),d=u.pow(a,n),x=u.pow(a,i);for(;!u.eql(d,u.ONE);){if(u.is0(d))throw new Error("Cannot find square root: probably non-prime P");let b=1,y=u.sqr(d);for(;!u.eql(y,u.ONE);)if(b++,y=u.sqr(y),b===l)throw new Error("Cannot find square root");let R=wt<<BigInt(l-b-1),S=u.pow(h,R);l=b,h=u.sqr(S),d=u.mul(d,h),x=u.mul(x,S)}return x}}function ko(e){return Bn(e,"Fp.sqrt"),e%mn===lr?gr:e%dr===hr?_o:e%xr===Oo?To(e):wr(e)}var vo=["create","isValid","is0","neg","inv","sqrt","sqr","eql","add","sub","mul","pow","div","addN","subN","mulN","sqrN"];function ae(e){if(Xt(e,"field"),typeof e.ORDER!="bigint")throw new TypeError('param "ORDER" is invalid: expected bigint, got '+typeof e.ORDER);ge(e.BYTES,"BYTES"),ge(e.BITS,"BITS");for(let n of vo)ne(e[n],"field."+n);if(e.BYTES<1||e.BITS<1)throw new Error("invalid field: expected BYTES/BITS > 0");if(e.ORDER<=wt)throw new Error("invalid field: expected ORDER > 1, got "+e.ORDER);return e}function On(e,n,r=!1){ae(e),Ne(n,"nums"),Ut(r,"passZero");let t=e,o=new Array(n.length).fill(r?t.ZERO:void 0),f=n.reduce((s,c,a)=>t.is0(c)?s:(o[a]=s,t.mul(s,c)),t.ONE),i=t.inv(f);return n.reduceRight((s,c,a)=>t.is0(c)?s:(o[a]=t.mul(s,o[a]),t.mul(s,c)),i),o}function ar(e,n){ae(e);let r=e;Bn(r.ORDER,"FpLegendre");let t=(r.ORDER-wt)/Qt,o=r.pow(n,t),f=r.eql(o,r.ONE),i=r.eql(o,r.ZERO),s=r.eql(o,r.neg(r.ONE));if(!f&&!i&&!s)throw new Error("invalid Legendre symbol result");return f?1:i?0:-1}function Ro(e,n){if(n!==void 0&&Gt(n),e<=kt)throw new Error("invalid n length: expected positive n, got "+e);if(n!==void 0&&n<1)throw new Error("invalid n length: expected positive bit length, got "+n);let r=ce(e);if(n!==void 0&&n<r)throw new Error(`invalid n length: expected nBitLength (${n}) >= bitLen(n) (${r})`);let t=n!==void 0?n:r,o=Math.ceil(t/8);return{nBitLength:t,nByteLength:o}}var ur=new WeakMap,qe=class{constructor(n,r={}){D(this,"ORDER");D(this,"BITS");D(this,"BYTES");D(this,"isLE");D(this,"ZERO",kt);D(this,"ONE",wt);D(this,"_lengths");D(this,"_mod");if(n<=wt)throw new Error("invalid field: expected ORDER > 1, got "+n);let t;this.isLE=!1,Pt(r,{},{BITS:"number",sqrt:"function",isLE:"boolean",allowedLengths:"object",modFromBytes:"boolean"});let o=Bt(r,"BITS"),f=Bt(r,"sqrt"),i=Bt(r,"isLE"),s=Bt(r,"allowedLengths"),c=Bt(r,"modFromBytes");typeof o=="number"&&(t=o),typeof f=="function"&&Object.defineProperty(this,"sqrt",{value:f,enumerable:!0}),typeof i=="boolean"&&(this.isLE=i),s&&(this._lengths=Object.freeze(s.slice())),typeof c=="boolean"&&(this._mod=c);let{nBitLength:a,nByteLength:u}=Ro(n,t);if(u>2048)throw new Error("invalid field: expected ORDER of <= 2048 bytes");this.ORDER=n,this.BITS=a,this.BYTES=u,Object.freeze(this)}create(n){return Ft(n,this.ORDER)}isValid(n){if(typeof n!="bigint")throw new TypeError("invalid field element: expected bigint, got "+typeof n);return kt<=n&&n<this.ORDER}is0(n){return n===kt}isValidNot0(n){return!this.is0(n)&&this.isValid(n)}isOdd(n){return(n&wt)===wt}neg(n){return Ft(-n,this.ORDER)}eql(n,r){return n===r}sqr(n){return Ft(n*n,this.ORDER)}add(n,r){return Ft(n+r,this.ORDER)}sub(n,r){return Ft(n-r,this.ORDER)}mul(n,r){return Ft(n*r,this.ORDER)}pow(n,r){return pr(n,r,this.ORDER)}div(n,r){return Ft(n*cr(r,this.ORDER),this.ORDER)}sqrN(n){return n*n}addN(n,r){return n+r}subN(n,r){return n-r}mulN(n,r){return n*r}inv(n){return cr(n,this.ORDER)}sqrt(n){let r=ur.get(this);return r||ur.set(this,r=ko(this.ORDER)),r(this,n)}toBytes(n){return this.isLE?gn(n,this.BYTES):De(n,this.BYTES)}fromBytes(n,r=!1){Tt(n),Ut(r,"skipValidation");let{_lengths:t,BYTES:o,isLE:f,ORDER:i,_mod:s}=this;if(t){if(n.length<1||!t.includes(n.length)||n.length>o)throw new Error("Field.fromBytes: expected "+t+" bytes, got "+n.length);let a=new Uint8Array(o);a.set(n,f?0:a.length-n.length),n=a}if(n.length!==o)throw new Error("Field.fromBytes: expected "+o+" bytes, got "+n.length);let c=f?yn(n):Vt(n);if(s&&(c=Ft(c,i)),!r&&!this.isValid(c))throw new Error("invalid field element: outside of range 0..ORDER");return c}invertBatch(n){return On(this,n,!0)}cmov(n,r,t){return Ut(t,"condition"),t?r:n}};function ue(e,n={}){return Object.freeze(qe.prototype),new qe(e,n)}function br(e){if(typeof e!="bigint")throw new Error("field order must be bigint");if(e<=wt)throw new Error("field order must be greater than 1");let n=ce(e-wt);return Math.ceil(n/8)}function Me(e){let n=br(e);return n+Math.ceil(n/2)}function Pe(e,n,r=!1){Tt(e),Ut(r,"isLE");let t=e.length,o=br(n),f=Math.max(Me(n),16);if(t<f||t>1024)throw new Error("expected "+f+"-1024 bytes of input, got "+t);let i=r?yn(e):Vt(e),s=Ft(i,n-wt)+wt;return r?gn(s,o):De(s,o)}var _n=BigInt(0),me=BigInt(1),So=BigInt(4),An=16,mr=128,Lo=5,Er=2**31;function le(e){let n=e;if(typeof n!="function")throw new TypeError('"Point" expected constructor, got type='+typeof e);ne(n.fromAffine,"Point.fromAffine"),ne(n.fromBytes,"Point.fromBytes"),ne(n.fromHex,"Point.fromHex"),Xt(n.BASE,"Point.BASE"),Xt(n.ZERO,"Point.ZERO"),ae(n.Fp),ae(n.Fn)}function Or(e,n){le(e),Ar(n,e);let r=On(e.Fp,n.map(t=>t.Z));return n.map((t,o)=>e.fromAffine(t.toAffine(r[o])))}function Uo(e,n,r=1){if(Gt(e,"windowSize"),e<r||e>n)throw new RangeError("invalid window size, expected ["+r+".."+n+"], got W="+e)}function No(e,n){let r=e*(4*n+128);if(r>Er)throw new RangeError("invalid window size: table would need ~"+Math.ceil(r/2**20)+" MiB, max "+Er/2**20+" MiB")}function Tn(e,n){if(e!==void 0){ne(e,"randomBytes");try{let r=e(n);if(!ie(r)||r.length!==n)return}catch{return}return e}}function Ar(e,n){Ne(e,"points"),e.forEach((r,t)=>{if(!(r instanceof n))throw new Error("invalid point at index "+t)})}function jo(e,n,r){if(!Array.isArray(e))throw new Error("array of scalars expected");e.forEach((t,o)=>{if(!(r===void 0?n.isValid(t):Wt(t)&&t<r))throw new Error("invalid scalar at index "+o)})}var Ir=new WeakMap;function In(e){return Ir.get(e)||1}function Fo(e,n){let r=e.double(),t=[e];for(let o=1;o<n;o++)t.push(t[o-1].add(r));return t}function Ho(e,n){let r=2**n,t=r/2,o=BigInt(r-1),f=[];for(;e>_n;){let i=0;e&me&&(i=Number(e&o),i>=t&&(i-=r),e-=BigInt(i)),f.push(i),e>>=me}return f}function Do(e,n,r){let t=2**n,o=t/2,f=BigInt(t-1),i=BigInt(n),s=[];for(let c=0;c<r;c++){let a=Number(e&f);e>>=i,a>o&&(a-=t,e+=me),s.push(a)}if(e!==_n)throw new Error("invalid wnaf");return s}function qo(e,n,r){let t=0;for(let f of r)t=Math.max(t,f.length);let o=e;for(let f=t-1;f>=0;f--){f!==t-1&&(o=o.double());for(let i=0;i<r.length;i++){let s=r[i][f];if(s){let c=n[i][Math.abs(s)-1>>1];o=o.add(s<0?c.negate():c)}}}return o}var Ce=class{constructor(n,r){D(this,"Point");D(this,"BASE");D(this,"ZERO");D(this,"randomBytes");D(this,"wnafPrecomputes",new WeakMap);D(this,"baseCanBeBlinded");D(this,"bits");le(n),this.randomBytes=Tn(r,An),this.Point=n,this.BASE=n.BASE,this.ZERO=n.ZERO,this.bits=n.Fn.BITS}buildWnafTable(n,r,t){let o=Math.ceil(t/r)+1,f=2**(r-1),i=[],s=n;for(let c=0;c<o;c++){let a=s;for(let u=0;u<f;u++)i.push(a),a=a.add(s);s=i[i.length-1].double()}return{W:r,bits:t,windows:o,comp:i}}wnafCachedCT(n,r){let{W:t,windows:o,comp:f}=n,i=2**(t-1),s=Do(r,t,o),c=this.ZERO,a=this.BASE;for(let u=0;u<o;u++){let l=s[u],h=u*i,d=Math.abs(l)-1,x=f[h];for(let y=1;y<i;y++)x=y===d?f[h+y]:x;let b=x.negate();l===0?a=a.add(f[h]):c=c.add(l<0?b:x)}return{p:c,f:a}}getWnafPrecomputes(n,r,t,o){let f=this.wnafPrecomputes.get(r),i=f?.find(s=>s.W===n&&s.bits===t);return i||(i=this.buildWnafTable(r,n,t),typeof o=="function"&&(i={...i,comp:o(i.comp)}),f||(f=[],this.wnafPrecomputes.set(r,f)),f.push(i)),i}assertPoint(n){if(!(n instanceof this.Point))throw new TypeError('"point" expected Point instance, got type='+typeof n)}validateMulInput(n,r){if(this.assertPoint(n),!wn(r,me,this.Point.Fn.ORDER))throw new Error("invalid scalar")}runCT(n,r,t,o){let f=In(n);return f===1?this.fixedWindowCT(n,r,t):this.wnafCachedCT(this.getWnafPrecomputes(f,n,t,o),r)}mulCT(n,r,t){return this.validateMulInput(n,r),this.runCT(n,r,this.bits,t)}mulCTBlinded(n,r,t){if(this.validateMulInput(n,r),this.randomBytes===void 0)throw new Error("randomBytes is required for scalar blinding");let o=this.Point.Fn.BITS+mr,f=this.randomBytes(An);if(!ie(f)||f.length!==An)throw new Error("randomBytes returned invalid byte array");f[0]=f[0]&63|128;let i=r+Vt(f)*this.Point.Fn.ORDER;return this.runCT(n,i,o,t)}fixedWindowCT(n,r,t){let o=Lo,f=1<<o,i=be(o),s=new Array(f);s[0]=this.ZERO;for(let u=1;u<f;u++)s[u]=s[u-1].add(n);let c=Math.ceil(t/o),a=this.ZERO;for(let u=c-1;u>=0;u--){if(u!==c-1)for(let d=0;d<o;d++)a=a.double();let l=Number(r>>BigInt(u*o)&i),h=s[0];for(let d=1;d<f;d++)h=d===l?s[d]:h;a=a.add(h)}return{p:a,f:a}}shouldBlind(n,r){return this.randomBytes===void 0?!1:r===me?!0:n!==this.BASE?!1:(this.baseCanBeBlinded===void 0&&(this.baseCanBeBlinded=this.mulUnsafe(this.BASE,this.Point.Fn.ORDER).is0()),this.baseCanBeBlinded)}mulSecret(n,r,t,o){return this.shouldBlind(n,t)?this.mulCTBlinded(n,r,o):this.mulCT(n,r,o)}mulUnsafe(n,r,t){if(this.assertPoint(n),!Wt(r))throw new Error("invalid scalar");let o=In(n);if(o===1||r>=this.Point.Fn.ORDER)return ze(this.Point,[n],[r],!0);let f=this.getWnafPrecomputes(o,n,this.bits,t);return this.wnafCachedCT(f,r).p}setWindowSize(n,r){this.assertPoint(n),Uo(r,this.bits);let t=Math.ceil((this.bits+mr)/r)+1;No(t*2**(r-1),this.Point.Fp.BYTES),Ir.set(n,r),this.wnafPrecomputes.delete(n)}hasWindowSize(n){return In(n)!==1}};function ze(e,n,r,t=!1){if(le(e),Ar(n,e),Ut(t,"allowOversized"),jo(r,e.Fn,t?e.Fn.ORDER**So:void 0),n.length!==r.length)throw new Error("arrays of points and scalars must have equal length");let o=n.map(i=>Fo(i,4)),f=r.map(i=>Ho(i,4));return qo(e.ZERO,o,f)}function Br(e,n,r){if(n){if(n.ORDER!==e)throw new Error("Field.ORDER must match order: Fp == p, Fn == n");return ae(n),n}else return ue(e,{isLE:r})}function _r(e,n,r={},t){if(e!=="weierstrass"&&e!=="edwards")throw new Error('expected curve type "weierstrass" or "edwards"');if(t===void 0&&(t=e==="edwards"),!n||typeof n!="object")throw new Error(`expected valid ${e} CURVE object`);Pt(r);let o=e==="weierstrass"?"b":"d",f={};for(let c of["p","n","h","Gx","Gy","a",o]){let a=Bt(n,c);a!==void 0&&(f[c]=a)}for(let c of["p","n","h"]){let a=f[c];if(!(Wt(a)&&a!==_n))throw new Error(`CURVE.${c} must be positive bigint`)}let i=Br(f.p,Bt(r,"Fp"),t),s=Br(f.n,Bt(r,"Fn"),t);for(let c of["Gx","Gy","a",o])if(!i.isValid(f[c]))throw new Error(`CURVE.${c} must be valid field element of CURVE.Fp`);return n=Object.freeze({...n,...f}),{CURVE:n,Fp:i,Fn:s}}function Tr(e,n){return function(t){let o=e(t);return{secretKey:o,publicKey:n(o)}}}var Ke=class{constructor(n,r){D(this,"oHash");D(this,"iHash");D(this,"blockLen");D(this,"outputLen");D(this,"canXOF",!1);D(this,"finished",!1);D(this,"destroyed",!1);if(fe(n),jt(r,void 0,"key"),this.iHash=n.create(),typeof this.iHash.update!="function")throw new Error("expected Hash instance");this.blockLen=this.iHash.blockLen,this.outputLen=this.iHash.outputLen;let t=this.blockLen,o=new Uint8Array(t),f,i;try{if(r.length>t){let s=n.create();try{f=new Uint8Array(ee(s.outputLen)),s.update(r).digestInto(f)}finally{s.destroy()}}o.set(f??r);for(let s=0;s<o.length;s++)o[s]^=54;this.iHash.update(o),this.oHash=i=n.create();for(let s=0;s<o.length;s++)o[s]^=106;i.update(o)}catch(s){throw this.iHash.destroy(),i?.destroy(),s}finally{Mt(o),f&&Mt(f)}}update(n){return qt(this),this.iHash.update(n),this}digestInto(n){qt(this),se(n,this),this.finished=!0;let r=n.subarray(0,this.outputLen);this.iHash.digestInto(r),this.oHash.update(r),this.oHash.digestInto(r),this.destroy()}digest(){return qt(this),cn(this)}_cloneInto(n){let r=n;n||(n=Object.create(Object.getPrototypeOf(this),{}));let{oHash:t,iHash:o,finished:f,destroyed:i,blockLen:s,outputLen:c,canXOF:a}=this;return n=n,n.finished=f,n.destroyed=i,n.blockLen=s,n.outputLen=c,n.canXOF=a,n.oHash=t._cloneInto(r?.oHash),n.iHash=o._cloneInto(r?.iHash),n}clone(){return this._cloneInto()}destroy(){this.destroyed=!0,this.oHash.destroy(),this.iHash.destroy()}},Ve=(()=>{let e=((n,r,t)=>Jn(new Ke(n,r),t));return e.create=(n,r)=>new Ke(n,r),e})();var Mo=BigInt(0),kn=class extends Error{constructor(n=""){super(n)}},$t={Err:kn,_tlv:{encode:(e,n)=>{let{Err:r}=$t;if(ge(e,"tag"),e<0||e>255)throw new r("tlv.encode: wrong tag");if(fr(n,"data"),n.length&1)throw new r("tlv.encode: unpadded data");let t=n.length/2,o=we(t);if(o.length/2&128)throw new r("tlv.encode: long form length too big");let f=t>127?we(o.length/2|128):"";return we(e)+f+o+n},decode(e,n){let{Err:r}=$t;n=Tt(n,void 0,"DER data");let t=0;if(e<0||e>255)throw new r("tlv.decode: wrong tag");if(n.length<2||n[t++]!==e)throw new r("tlv.decode: wrong tlv");let o=n[t++],f=!!(o&128),i=0;if(!f)i=o;else{let c=o&127;if(!c)throw new r("tlv.decode(long): indefinite length not supported");if(c>4)throw new r("tlv.decode(long): byte length is too big");let a=n.subarray(t,t+c);if(a.length!==c)throw new r("tlv.decode: length bytes not complete");if(a[0]===0)throw new r("tlv.decode(long): zero leftmost byte");for(let u of a)i=i<<8|u;if(t+=c,i<128)throw new r("tlv.decode(long): not minimal encoding")}let s=n.subarray(t,t+i);if(s.length!==i)throw new r("tlv.decode: wrong value length");return{v:s,l:n.subarray(t+i)}}},_int:{encode(e){let{Err:n}=$t;if(He(e),e<Mo)throw new n("integer: negative integers are not allowed");let r=we(e);if(Number.parseInt(r[0],16)&8&&(r="00"+r),r.length&1)throw new n("unexpected DER parsing assertion: unpadded hex");return r},decode(e){let{Err:n}=$t;if(e.length<1)throw new n("invalid signature integer: empty");if(e[0]&128)throw new n("invalid signature integer: negative");if(e.length>1&&e[0]===0&&!(e[1]&128))throw new n("invalid signature integer: unnecessary leading zero");return Vt(e)}},toSig(e,n){let{Err:r,_int:t,_tlv:o}=$t;if(n!==void 0&&(Gt(n,"maxScalarBytes"),n<1))throw new r("invalid signature: maxScalarBytes must be positive");let f=Tt(e,void 0,"signature"),{v:i,l:s}=o.decode(48,f);if(s.length)throw new r("invalid signature: left bytes after parsing");let{v:c,l:a}=o.decode(2,i),{v:u,l}=o.decode(2,a);if(l.length)throw new r("invalid signature: left bytes after parsing");if(n!==void 0&&(c.length>n||u.length>n))throw new r("invalid signature: integer too large");return{r:t.decode(c),s:t.decode(u)}},hexFromSig(e){let{_tlv:n,_int:r}=$t;Pt(e,{r:"bigint",s:"bigint"},{},"sig");let t=n.encode(2,r.encode(e.r)),o=n.encode(2,r.encode(e.s)),f=t+o;return n.encode(48,f)}},Ze=(Object.freeze($t._tlv),Object.freeze($t._int),Object.freeze($t));var kr=(e,n)=>(e+(e>=0?n:-n)/vr)/n;function Po(e,n,r){bn("scalar",e,Yt,r);let[[t,o],[f,i]]=n,s=kr(i*e,r),c=kr(-o*e,r),a=e-s*t-c*f,u=-s*o-c*i,l=a<Yt,h=u<Yt;l&&(a=-a),h&&(u=-u);let d=be(Math.ceil(ce(r)/2))+re;if(a<Yt||a>=d||u<Yt||u>=d)throw new Error("splitScalar (endomorphism): failed for k");return{k1neg:l,k1:a,k2neg:h,k2:u}}function Rn(e){if(typeof e!="string")throw new TypeError("Signature format must be a string, got type="+typeof e);if(!["compact","recovered","der"].includes(e))throw new RangeError('Signature format must be "compact", "recovered", or "der"');return e}function vn(e,n){Pt(e);let r={};for(let t of Object.keys(n)){let o=Bt(e,t);r[t]=o===void 0?n[t]:o}return Ut(r.lowS,"lowS"),Ut(r.prehash,"prehash"),r.format!==void 0&&Rn(r.format),r}var Yt=BigInt(0),re=BigInt(1),vr=BigInt(2),$e=BigInt(3),Co=BigInt(4);function Rr(e,n={}){let r=_r("weierstrass",e,n),t=r.Fp,o=r.Fn,f=r.CURVE,{h:i,n:s}=f;Pt(n,{},{allowInfinityPoint:"boolean",clearCofactor:"function",isTorsionFree:"function",fromBytes:"function",toBytes:"function",endo:"object",randomBytes:"function"});let c=Bt(n,"endo"),a=Bt(n,"allowInfinityPoint"),u=Bt(n,"clearCofactor"),l=Bt(n,"isTorsionFree"),h=Bt(n,"fromBytes"),d=Bt(n,"toBytes"),x=Bt(n,"randomBytes")??Fe,b;if(c){let O=Bt(c,"beta"),w=Bt(c,"basises");if(!t.is0(f.a)||typeof O!="bigint"||!Array.isArray(w))throw new Error('invalid endo: expected "beta": bigint and "basises": array');b={beta:O,basises:w.map(B=>[...B])}}let y=Lr(t,o);function R(){if(!t.isOdd)throw new Error("compression is not supported: Field does not have .isOdd()")}function S(O,w,B){if(w.is0()){if(!a)throw new RangeError("bad point: ZERO");return Uint8Array.of(0)}let{x:k,y:H}=w.toAffine(),M=t.toBytes(k);if(Ut(B,"isCompressed"),B){R();let q=!t.isOdd(H);return Zt(Sr(q),M)}else return Zt(Uint8Array.of(4),M,t.toBytes(H))}function Y(O){Tt(O,void 0,"Point");let{publicKey:w,publicKeyUncompressed:B}=y,k=O.length,H=O[0],M=O.subarray(1);if(a&&k===1&&H===0)return{x:t.ZERO,y:t.ZERO};if(k===w&&(H===2||H===3)){let q=t.fromBytes(M);if(!t.isValid(q))throw new RangeError("bad point: is not on curve, wrong x");let P=E(q),K;try{K=t.sqrt(P)}catch(Z){let bt=Z instanceof Error?": "+Z.message:"";throw new RangeError("bad point: is not on curve, sqrt error"+bt)}if(t.is0(K))throw new RangeError("bad point: y=0");R();let st=t.isOdd(K);return(H&1)===1!==st&&(K=t.neg(K)),{x:q,y:K}}else if(k===B&&H===4){let q=t.BYTES,P=t.fromBytes(M.subarray(0,q)),K=t.fromBytes(M.subarray(q,q*2));if(!I(P,K))throw new RangeError("bad point: is not on curve");if(t.is0(K))throw new RangeError("bad point: y=0");return{x:P,y:K}}else throw new RangeError(`bad point: got length ${k}, expected compressed=${w} or uncompressed=${B}`)}let ot=d===void 0?S:d,ct=h===void 0?Y:h,dt=t.mul(f.b,$e),ft=t.is0(f.a)?O=>t.ZERO:O=>t.mul(f.a,O),T=t.eql(f.a,t.neg(t.mul(t.ONE,$e))),A=f.b;function E(O){let w=t.sqr(O),B=t.mul(w,O);return t.add(t.add(B,t.mul(O,f.a)),f.b)}function I(O,w){let B=t.sqr(w),k=E(O);return t.eql(B,k)}if(!I(f.Gx,f.Gy))throw new Error("bad curve params: generator point");let _=t.mul(t.pow(f.a,$e),Co),vt=t.mul(t.sqr(f.b),BigInt(27));if(t.is0(t.add(_,vt)))throw new Error("bad curve params: a or b");function X(O,w,B=!1){if(!t.isValid(w)||B&&t.is0(w))throw new RangeError(`bad point coordinate ${O}`);return typeof w=="object"&&w!==null?t.create(w):w}function p(O){if(!(O instanceof Ot))throw new Error("Weierstrass Point expected")}function g(O){if(!b||!b.basises)throw new Error("no endo");return Po(O,b.basises,o.ORDER)}function St(O,w,B,k){if(!o.isValid(k))throw new RangeError("invalid scalar: out of range");if(b){let{k1neg:H,k1:M,k2neg:q,k2:P}=g(k),K=new Ot(t.mul(B.X,b.beta),B.Y,B.Z);O.push(H?B.negate():B,q?K.negate():K),w.push(M,P)}else O.push(B),w.push(k)}let Rt=new WeakSet,F=class F{constructor(w,B,k){D(this,"X");D(this,"Y");D(this,"Z");this.X=X("x",w),this.Y=X("y",B,!0),this.Z=X("z",k),Object.freeze(this)}static CURVE(){return f}static fromAffine(w){let{x:B,y:k}=w||{};if(!w||!t.isValid(B)||!t.isValid(k))throw new Error("invalid affine point");if(w instanceof F)throw new Error("projective point not allowed");return t.is0(B)&&t.is0(k)?F.ZERO:new F(B,k,t.ONE)}static fromBytes(w){let B=F.fromAffine(ct(Tt(w,void 0,"point")));return B.assertValidity(),B}static fromHex(w){return F.fromBytes(je(w))}get x(){return this.toAffine().x}get y(){return this.toAffine().y}precompute(w=6,B=!0){return Ut(B,"isLazy"),Nt.setWindowSize(this,w),B||this.multiply($e),this}assertValidity(){let w=this;if(w.is0()){if(a&&t.is0(w.X)&&t.is0(w.Z))return;throw new RangeError("bad point: ZERO")}if(Rt.has(w))return;let{X:B,Y:k,Z:H}=w,M=t.sqr(H),q=t.mul(t.sqr(k),H),P=t.mul(t.sqr(B),B),K=t.add(t.add(P,ft(t.mul(B,M))),t.mul(f.b,t.mul(M,H)));if(!t.eql(q,K))throw new RangeError("bad point: equation left != right");if(!w.isTorsionFree())throw new RangeError("bad point: not in prime-order subgroup");Rt.add(w)}hasEvenY(){let{y:w}=this.toAffine();if(!t.isOdd)throw new Error("Field doesn't support isOdd");return!t.isOdd(w)}equals(w){p(w);let{X:B,Y:k,Z:H}=this,{X:M,Y:q,Z:P}=w,K=t.eql(t.mul(B,P),t.mul(M,H)),st=t.eql(t.mul(k,P),t.mul(q,H));return K&&st}negate(){return new F(this.X,t.neg(this.Y),this.Z)}double(){let{X:w,Y:B,Z:k}=this;if(T){let Z=t.sqr(w),bt=t.sqr(B),yt=t.sqr(k),Et=t.mul(w,B);Et=t.addN(Et,Et);let C=t.mul(w,k);C=t.addN(C,C);let et=t.mul(A,yt);et=t.subN(et,C);let mt=t.addN(et,et);return et=t.addN(mt,et),mt=t.subN(bt,et),et=t.addN(bt,et),et=t.mul(mt,et),mt=t.mul(mt,Et),Et=t.addN(yt,yt),yt=t.addN(yt,Et),C=t.mul(A,C),C=t.subN(C,yt),C=t.subN(C,Z),Et=t.addN(C,C),C=t.addN(C,Et),Et=t.addN(Z,Z),Z=t.addN(Et,Z),Z=t.subN(Z,yt),Z=t.mul(Z,C),et=t.add(et,Z),Z=t.mul(B,k),Z=t.addN(Z,Z),C=t.mul(Z,C),mt=t.sub(mt,C),C=t.mul(Z,bt),C=t.add(C,C),C=t.add(C,C),new F(mt,et,C)}let H=t.ZERO,M=t.ZERO,q=t.ZERO,P=t.mul(w,w),K=t.mul(B,B),st=t.mul(k,k),rt=t.mul(w,B);return rt=t.add(rt,rt),q=t.mul(w,k),q=t.add(q,q),H=ft(q),M=t.mul(dt,st),M=t.add(H,M),H=t.sub(K,M),M=t.add(K,M),M=t.mul(H,M),H=t.mul(rt,H),q=t.mul(dt,q),st=ft(st),rt=t.sub(P,st),rt=ft(rt),rt=t.add(rt,q),q=t.add(P,P),P=t.add(q,P),P=t.add(P,st),P=t.mul(P,rt),M=t.add(M,P),st=t.mul(B,k),st=t.add(st,st),P=t.mul(st,rt),H=t.sub(H,P),q=t.mul(st,K),q=t.add(q,q),q=t.add(q,q),new F(H,M,q)}add(w){p(w);let{X:B,Y:k,Z:H}=this,{X:M,Y:q,Z:P}=w;if(T){let mt=t.mul(B,M),It=t.mul(k,q),_t=t.mul(H,P),Kt=t.addN(B,k),Lt=t.addN(M,q);Kt=t.mul(Kt,Lt),Lt=t.addN(mt,It),Kt=t.subN(Kt,Lt),Lt=t.addN(k,H);let gt=t.addN(q,P);Lt=t.mul(Lt,gt),gt=t.addN(It,_t),Lt=t.subN(Lt,gt),gt=t.addN(B,H);let z=t.addN(M,P);gt=t.mul(gt,z),z=t.addN(mt,_t),z=t.subN(gt,z);let W=t.mul(A,_t);return gt=t.subN(z,W),W=t.addN(gt,gt),gt=t.addN(gt,W),W=t.subN(It,gt),gt=t.addN(It,gt),z=t.mul(A,z),It=t.addN(_t,_t),_t=t.addN(It,_t),z=t.subN(z,_t),z=t.subN(z,mt),It=t.addN(z,z),z=t.addN(It,z),It=t.addN(mt,mt),mt=t.addN(It,mt),mt=t.subN(mt,_t),It=t.mul(Lt,z),_t=t.mul(mt,z),z=t.mul(gt,W),z=t.add(z,_t),gt=t.mul(Kt,gt),gt=t.sub(gt,It),W=t.mul(Lt,W),It=t.mul(Kt,mt),W=t.add(W,It),new F(gt,z,W)}let K=t.ZERO,st=t.ZERO,rt=t.ZERO,Z=t.mul(B,M),bt=t.mul(k,q),yt=t.mul(H,P),Et=t.add(B,k),C=t.add(M,q);Et=t.mul(Et,C),C=t.add(Z,bt),Et=t.sub(Et,C),C=t.add(B,H);let et=t.add(M,P);return C=t.mul(C,et),et=t.add(Z,yt),C=t.sub(C,et),et=t.add(k,H),K=t.add(q,P),et=t.mul(et,K),K=t.add(bt,yt),et=t.sub(et,K),rt=ft(C),K=t.mul(dt,yt),rt=t.add(K,rt),K=t.sub(bt,rt),rt=t.add(bt,rt),st=t.mul(K,rt),bt=t.add(Z,Z),bt=t.add(bt,Z),yt=ft(yt),C=t.mul(dt,C),bt=t.add(bt,yt),yt=t.sub(Z,yt),yt=ft(yt),C=t.add(C,yt),Z=t.mul(bt,C),st=t.add(st,Z),Z=t.mul(et,C),K=t.mul(Et,K),K=t.sub(K,Z),Z=t.mul(Et,bt),rt=t.mul(et,rt),rt=t.add(rt,Z),new F(K,st,rt)}subtract(w){return p(w),this.add(w.negate())}is0(){return this.equals(F.ZERO)}multiply(w){if(!o.isValidNot0(w))throw new RangeError("invalid scalar: out of range");let{p:B,f:k}=Nt.mulSecret(this,w,i,zt);return zt([B,k])[0]}multiplyUnsafe(w){let B=this,k=w;if(!o.isValid(k))throw new RangeError("invalid scalar: out of range");if(k===Yt||B.is0())return F.ZERO;if(k===re)return B;if(Nt.hasWindowSize(this))return Nt.mulUnsafe(B,k,zt);let H=[],M=[];return St(H,M,B,k),ze(F,H,M)}mulAddUnsafe(w,B,k){p(B);let H=[],M=[];return St(H,M,this,w),St(H,M,B,k),ze(F,H,M)}toAffine(w){let B=this,k=w;if(k!=null&&!t.isValid(k))throw new RangeError('"invertedZ" expected valid field element');let{X:H,Y:M,Z:q}=B;if(t.eql(q,t.ONE))return{x:H,y:M};let P=B.is0();k==null&&(k=P?t.ONE:t.inv(q));let K=t.mul(H,k),st=t.mul(M,k),rt=t.mul(q,k);if(P)return{x:t.ZERO,y:t.ZERO};if(!t.eql(rt,t.ONE))throw new Error("invZ was invalid");return{x:K,y:st}}isTorsionFree(){return i===re?!0:l?l(F,this):Nt.mulUnsafe(this,s).is0()}clearCofactor(){return i===re?this:u?u(F,this):i<o.ORDER?this.multiplyUnsafe(i):Nt.mulUnsafe(this,i,zt)}isSmallOrder(){return i===re?this.is0():this.clearCofactor().is0()}toBytes(w=!0){return Ut(w,"isCompressed"),this.assertValidity(),ot(F,this,w)}toHex(w=!0){return pn(this.toBytes(w))}toString(){return`<Point ${this.is0()?"ZERO":this.toHex()}>`}};D(F,"BASE",new F(f.Gx,f.Gy,t.ONE)),D(F,"ZERO",new F(t.ZERO,t.ONE,t.ZERO)),D(F,"Fp",t),D(F,"Fn",o);let Ot=F,zt=O=>Or(Ot,O),Nt=new Ce(Ot,x);return Nt.bits>=6&&Ot.BASE.precompute(6),Object.freeze(Ot.prototype),Object.freeze(Ot),Ot}function Sr(e){return Uint8Array.of(e?2:3)}function Lr(e,n){return{secretKey:n.BYTES,publicKey:1+e.BYTES,publicKeyUncompressed:1+2*e.BYTES,publicKeyHasPrefix:!0,signature:2*n.BYTES}}function zo(e,n={}){le(e),Pt(n,{},{randomBytes:"function"});let{Fn:r}=e,t=Bt(n,"randomBytes")??Fe,o=Object.assign(Lr(e.Fp,r),{seed:Math.max(Me(r.ORDER),16)});function f(d){try{let x=r.fromBytes(d);return r.isValidNot0(x)}catch{return!1}}function i(d,x){let{publicKey:b,publicKeyUncompressed:y}=o;x!==void 0&&Ut(x,"isCompressed");try{let R=d.length;return x===!0&&R!==b||x===!1&&R!==y?!1:!e.fromBytes(d).is0()}catch{return!1}}function s(d){return d=d===void 0?t(o.seed):d,Pe(Tt(d,o.seed,"seed"),r.ORDER)}function c(d,x=!0){return e.BASE.multiply(r.fromBytes(d)).toBytes(x)}function a(d){let{secretKey:x,publicKey:b,publicKeyUncompressed:y}=o,R=r._lengths;if(!ie(d))return;let S=Tt(d,void 0,"key").length,Y=S===b||S===y,ot=S===x||!!R?.includes(S);if(!(Y&&ot))return Y}function u(d,x,b=!0){if(a(d)===!0)throw new Error("first arg must be private key");if(a(x)===!1)throw new Error("second arg must be public key");let y=r.fromBytes(d),R=e.fromBytes(x);if(R.is0())throw new Error("invalid public key: point at infinity");return R.multiply(y).toBytes(b)}let l={isValidSecretKey:f,isValidPublicKey:i,randomSecretKey:s},h=Tr(s,c);return Object.freeze(l),Object.freeze(o),Object.freeze({getPublicKey:c,getSharedSecret:u,keygen:h,Point:e,utils:l,lengths:o})}function Ur(e,n,r={}){le(e);let t=n;fe(t),Pt(r,{},{hmac:"function",lowS:"boolean",randomBytes:"function",bits2int:"function",bits2int_modN:"function"});let o=Object.create(null);for(let F of["hmac","lowS","randomBytes","bits2int","bits2int_modN"]){let O=Bt(r,F);O!==void 0&&(o[F]=O)}let f=o.randomBytes===void 0?Fe:o.randomBytes,i=o.hmac===void 0?(F,O)=>Ve(t,F,O):o.hmac,{Fp:s,Fn:c}=e,{ORDER:a,BITS:u}=c,l=Me(a),h=Tn(f,l),{keygen:d,getPublicKey:x,getSharedSecret:b,utils:y,lengths:R}=zo(e,o),S={prehash:!0,lowS:typeof o.lowS=="boolean"?o.lowS:!0,format:"compact",extraEntropy:!1},Y=a*vr+re<s.ORDER;function ot(F){let O=a>>re;return F>O}function ct(F,O){if(!c.isValidNot0(O))throw new Error(`invalid signature ${F}: out of range 1..Point.Fn.ORDER`);return O}function dt(){if(!s.isOdd)throw new Error("Field doesn't support isOdd")}function ft(F,O,w){return dt(),(F===w?0:2)|Number(s.isOdd(O))}function T(){if(Y)throw new Error('"recovered" sig type is not supported for cofactor >2 curves')}function A(F,O){Rn(O);let w=R.signature,B=O==="compact"?w:O==="recovered"?w+1:void 0;return Tt(F,B)}class E{constructor(O,w,B){D(this,"r");D(this,"s");D(this,"recovery");if(this.r=ct("r",O),this.s=ct("s",w),B!=null){if(T(),![0,1,2,3].includes(B))throw new Error("invalid recovery id");this.recovery=B}Object.freeze(this)}static fromBytes(O,w=S.format){A(O,w);let B;if(w==="der"){if(O.length>2*c.BYTES+16)throw new Ze.Err("invalid signature: DER signature too long");let{r:q,s:P}=Ze.toSig(Tt(O),c.BYTES+1);return new E(q,P)}w==="recovered"&&(B=O[0],w="compact",O=O.subarray(1));let k=R.signature/2,H=O.subarray(0,k),M=O.subarray(k,k*2);return new E(c.fromBytes(H),c.fromBytes(M),B)}static fromHex(O,w){return this.fromBytes(je(O),w)}assertRecovery(){let{recovery:O}=this;if(O==null)throw new Error("invalid recovery id: must be present");return O}addRecoveryBit(O){return new E(this.r,this.s,O)}recoverPublicKey(O){let{r:w,s:B}=this,k=this.assertRecovery(),H=k===2||k===3?w+a:w;if(!s.isValid(H))throw new Error("invalid recovery id: sig.r+curve.n != R.x");let M=s.toBytes(H),q=e.fromBytes(Zt(Sr((k&1)===0),M)),P=c.inv(H),K=_(Tt(O,void 0,"msgHash")),st=c.create(-K*P),rt=c.create(B*P),Z=e.BASE.mulAddUnsafe(st,q,rt);if(Z.is0())throw new Error("invalid recovery: point at infinify");return Z.assertValidity(),Z}hasHighS(){return ot(this.s)}toBytes(O=S.format){if(Rn(O),O==="der")return je(Ze.hexFromSig(this));let{r:w,s:B}=this,k=c.toBytes(w),H=c.toBytes(B);return O==="recovered"?(T(),Zt(Uint8Array.of(this.assertRecovery()),k,H)):Zt(k,H)}toHex(O){return pn(this.toBytes(O))}}Object.freeze(E.prototype),Object.freeze(E);let I=o.bits2int===void 0?function(O){if(O.length>8192)throw new Error("input is too large");let w=Vt(O),B=O.length*8-u;return B>0?w>>BigInt(B):w}:o.bits2int,_=o.bits2int_modN===void 0?function(O){return c.create(I(O))}:o.bits2int_modN,vt=be(u);function X(F){return bn("num < 2^"+u,F,Yt,vt),c.toBytes(F)}function p(F,O){return Tt(F,void 0,"message"),O?Tt(t(F),void 0,"prehashed message"):F}function g(F,O,w){let{lowS:B,prehash:k,extraEntropy:H,format:M}=vn(w,S);F=p(F,k);let q=_(F),P=c.fromBytes(O);if(!c.isValidNot0(P))throw new Error("invalid private key");let K=[X(P),X(q)];if(H!==!1){let bt=H===!0?f(R.secretKey):H;K.push(Tt(bt,void 0,"extraEntropy"))}let st=Zt(...K),rt=q;function Z(bt){let yt=I(bt);if(!c.isValidNot0(yt))return;let Et=e.BASE.multiply(yt).toAffine(),C=c.create(Et.x);if(C===Yt)return;let et;if(h!==void 0){let _t=Vt(Pe(h(l),a)),Kt=c.inv(c.mul(_t,yt)),Lt=c.mul(_t,rt),gt=c.mul(_t,P);et=c.create(Kt*c.create(Lt+gt*C))}else{let _t=yr(yt,a);et=c.create(_t*c.create(rt+C*P))}if(et===Yt)return;let mt=ft(Et.x,Et.y,C),It=et;return B&&ot(et)&&(It=c.neg(et),mt^=1),new E(C,It,Y?void 0:mt)}return{seed:st,k2sig:Z,format:M}}function St(F,O,w={}){let{seed:B,k2sig:k,format:H}=g(F,O,w);return ir(t.outputLen,c.BYTES,i)(B,k).toBytes(H)}let Rt;function Ot(){if(Rt!==void 0)return Rt;let F=[],O=[[e.BASE,!0],[e.BASE,!1],[e.ZERO,!0]];for(let[w,B]of O)try{let k=w.toBytes(B).length;F.includes(k)||F.push(k)}catch{}return Rt=F}function zt(F,O,w,B={}){let{lowS:k,prehash:H,format:M}=vn(B,S);w=Tt(w,void 0,"publicKey");let q=Ot();if(!q.includes(w.length))throw new RangeError(`"publicKey" expected Uint8Array of length ${q.join(" or ")}, got length=${w.length}`);if(O=p(O,H),!ie(F)){let P=F instanceof E?", use sig.toBytes()":"";throw new TypeError("verify expects Uint8Array signature"+P)}A(F,M);try{let P=E.fromBytes(F,M),K=e.fromBytes(w);if(K.is0()||k&&P.hasHighS())return!1;let{r:st,s:rt}=P,Z=_(O),bt=c.inv(rt),yt=c.create(Z*bt),Et=c.create(st*bt),C=e.BASE.mulAddUnsafe(yt,K,Et);if(C.is0())return!1;let et=C.toAffine();return!(c.create(et.x)!==st||M==="recovered"&&P.recovery!==ft(et.x,et.y,st))}catch{return!1}}function Nt(F,O,w={}){let{prehash:B}=vn(w,S);return O=p(O,B),E.fromBytes(F,"recovered").recoverPublicKey(O).toBytes()}return Object.freeze({keygen:d,getPublicKey:x,getSharedSecret:b,utils:y,lengths:R,Point:e,sign:St,verify:zt,recoverPublicKey:Nt,Signature:E,hash:t})}var Ln={p:BigInt("0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"),n:BigInt("0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"),h:BigInt(1),a:BigInt(0),b:BigInt(7),Gx:BigInt("0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"),Gy:BigInt("0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8")},Ko={beta:BigInt("0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee"),basises:[[BigInt("0x3086d221a7d46bcde86c90e49284eb15"),-BigInt("0xe4437ed6010e88286f547fa90abfe4c3")],[BigInt("0x114ca50f7a8e2f3f657c1108d9d44cfd8"),BigInt("0x3086d221a7d46bcde86c90e49284eb15")]]};var Nr=BigInt(2);function Vo(e){let n=Ln.p,r=BigInt(3),t=BigInt(6),o=BigInt(11),f=BigInt(22),i=BigInt(23),s=BigInt(44),c=BigInt(88),a=e*e*e%n,u=a*a*e%n,l=Ht(u,r,n)*u%n,h=Ht(l,r,n)*u%n,d=Ht(h,Nr,n)*a%n,x=Ht(d,o,n)*d%n,b=Ht(x,f,n)*x%n,y=Ht(b,s,n)*b%n,R=Ht(y,c,n)*y%n,S=Ht(R,s,n)*b%n,Y=Ht(S,r,n)*u%n,ot=Ht(Y,i,n)*x%n,ct=Ht(ot,t,n)*a%n,dt=Ht(ct,Nr,n);if(!Sn.eql(Sn.sqr(dt),e))throw new Error("Cannot find square root");return dt}var Sn=ue(Ln.p,{sqrt:Vo}),Zo=Rr(Ln,{Fp:Sn,endo:Ko}),jr=Ur(Zo,Le);var Ye=(()=>{let e=new Int32Array(48);for(let n=0,r=1;n<24;n++)for(let t=0;t<7;t++)r=(r<<1^(r>>7)*113)&255,r&2&&(t===0?e[n]^=1:e[n+24]^=1<<(1<<t-1)-1);return e})(),m=(e,n)=>e<<n|e>>>32-n;function Nn(e,n,r=24){let t,o,f,i,s,c,a,u,l,h,d,x,b,y,R,S,Y,ot,ct,dt,ft,T,A,E,I,_;o=e[0]^e[10]^e[20]^e[30]^e[40],f=e[1]^e[11]^e[21]^e[31]^e[41],i=e[2]^e[12]^e[22]^e[32]^e[42],s=e[3]^e[13]^e[23]^e[33]^e[43],c=e[4]^e[14]^e[24]^e[34]^e[44],a=e[5]^e[15]^e[25]^e[35]^e[45],u=e[6]^e[16]^e[26]^e[36]^e[46],l=e[7]^e[17]^e[27]^e[37]^e[47],h=e[8]^e[18]^e[28]^e[38]^e[48],d=e[9]^e[19]^e[29]^e[39]^e[49];let vt=24-r;for(let X=vt&-2;X<24;X++){if(X<vt)n.set(e);else{let p=e,g=n;x=m(s,1)^h,b=i^d,y=m(a,1)^o,R=c^f,S=m(l,1)^i,Y=u^s,ot=m(d,1)^c,ct=h^a,dt=m(f,1)^u,ft=o^l,T=p[0]^x,A=m(p[12]^y,22),E=m(p[25]^Y,22),I=m(p[37]^ct,11),_=m(p[48]^dt,7),t=T^A&E^Ye[X],g[0]=t,o=t,t=A^~E&I,g[2]=t,i=t,t=~E^(I|_),g[4]=t,c=t,t=I^_&T,g[6]=t,u=t,t=_^(T|A),g[8]=t,h=t,T=m(p[6]^ot,14),A=m(p[18]^dt,10),E=m(p[21]^b,2),I=m(p[33]^R,23),_=m(p[45]^Y,31),t=T^A&E,g[10]=t,o^=t,t=A^(E|I),g[12]=t,i^=t,t=E^(~I|_),g[14]=t,c^=t,t=I^_&T,g[16]=t,u^=t,t=_^(T|A),g[18]=t,h^=t,T=m(p[3]^R,1),A=m(p[14]^S,3),E=m(p[27]^ct,13),I=m(p[38]^dt,4),_=m(p[40]^x,9),t=T^A&E,g[20]=t,o^=t,t=A^(E|I),g[22]=t,i^=t,t=E^I&_,g[24]=t,c^=t,t=I^(_|~T),g[26]=t,u^=t,t=_^(T|A),g[28]=t,h^=t,T=m(p[9]^ft,14),A=m(p[10]^x,18),E=m(p[22]^y,5),I=m(p[35]^Y,8),_=m(p[46]^ot,28),t=T^(A|E),g[30]=t,o^=t,t=A^E&~I,g[32]=t,i^=t,t=E^I&_,g[34]=t,c^=t,t=I^(_|T),g[36]=t,u^=t,t=_^T&A,g[38]=t,h^=t,T=m(p[4]^S,31),A=m(p[17]^ct,28),E=m(p[29]^ft,20),I=m(p[31]^b,21),_=m(p[42]^y,1),t=T^A&E,g[40]=t,o^=t,t=A^(E|~I),g[42]=t,i^=t,t=E^(I|_),g[44]=t,c^=t,t=I^_&T,g[46]=t,u^=t,t=_^(T|A),g[48]=t,h^=t,T=p[1]^b,A=m(p[13]^R,22),E=m(p[24]^S,21),I=m(p[36]^ot,10),_=m(p[49]^ft,7),t=T^A&E^Ye[X+24],g[1]=t,f=t,t=A^~E&I,g[3]=t,s=t,t=~E^(I|_),g[5]=t,a=t,t=I^_&T,g[7]=t,l=t,t=_^(T|A),g[9]=t,d=t,T=m(p[7]^ct,14),A=m(p[19]^ft,10),E=m(p[20]^x,1),I=m(p[32]^y,22),_=m(p[44]^S,30),t=T^A&E,g[11]=t,f^=t,t=A^(E|I),g[13]=t,s^=t,t=E^(~I|_),g[15]=t,a^=t,t=I^_&T,g[17]=t,l^=t,t=_^(T|A),g[19]=t,d^=t,T=p[2]^y,A=m(p[15]^Y,3),E=m(p[26]^ot,12),I=m(p[39]^ft,4),_=m(p[41]^b,9),t=T^A&E,g[21]=t,f^=t,t=A^(E|I),g[23]=t,s^=t,t=E^I&_,g[25]=t,a^=t,t=I^(_|~T),g[27]=t,l^=t,t=_^(T|A),g[29]=t,d^=t,T=m(p[8]^dt,13),A=m(p[11]^b,18),E=m(p[23]^R,5),I=m(p[34]^S,7),_=m(p[47]^ct,28),t=T^(A|E),g[31]=t,f^=t,t=A^E&~I,g[33]=t,s^=t,t=E^I&_,g[35]=t,a^=t,t=I^(_|T),g[37]=t,l^=t,t=_^T&A,g[39]=t,d^=t,T=m(p[5]^Y,31),A=m(p[16]^ot,27),E=m(p[28]^dt,19),I=m(p[30]^x,20),_=m(p[43]^R,1),t=T^A&E,g[41]=t,f^=t,t=A^(E|~I),g[43]=t,s^=t,t=E^(I|_),g[45]=t,a^=t,t=I^_&T,g[47]=t,l^=t,t=_^(T|A),g[49]=t,d^=t}X++;{let p=n,g=e;x=m(s,1)^h,b=i^d,y=m(a,1)^o,R=c^f,S=m(l,1)^i,Y=u^s,ot=m(d,1)^c,ct=h^a,dt=m(f,1)^u,ft=o^l,T=p[0]^x,A=m(p[12]^y,22),E=m(p[25]^Y,22),I=m(p[37]^ct,11),_=m(p[48]^dt,7),t=T^A&E^Ye[X],g[0]=t,o=t,t=A^~E&I,g[2]=t,i=t,t=~E^(I|_),g[4]=t,c=t,t=I^_&T,g[6]=t,u=t,t=_^(T|A),g[8]=t,h=t,T=m(p[6]^ot,14),A=m(p[18]^dt,10),E=m(p[21]^b,2),I=m(p[33]^R,23),_=m(p[45]^Y,31),t=T^A&E,g[10]=t,o^=t,t=A^(E|I),g[12]=t,i^=t,t=E^(~I|_),g[14]=t,c^=t,t=I^_&T,g[16]=t,u^=t,t=_^(T|A),g[18]=t,h^=t,T=m(p[3]^R,1),A=m(p[14]^S,3),E=m(p[27]^ct,13),I=m(p[38]^dt,4),_=m(p[40]^x,9),t=T^A&E,g[20]=t,o^=t,t=A^(E|I),g[22]=t,i^=t,t=E^I&_,g[24]=t,c^=t,t=I^(_|~T),g[26]=t,u^=t,t=_^(T|A),g[28]=t,h^=t,T=m(p[9]^ft,14),A=m(p[10]^x,18),E=m(p[22]^y,5),I=m(p[35]^Y,8),_=m(p[46]^ot,28),t=T^(A|E),g[30]=t,o^=t,t=A^E&~I,g[32]=t,i^=t,t=E^I&_,g[34]=t,c^=t,t=I^(_|T),g[36]=t,u^=t,t=_^T&A,g[38]=t,h^=t,T=m(p[4]^S,31),A=m(p[17]^ct,28),E=m(p[29]^ft,20),I=m(p[31]^b,21),_=m(p[42]^y,1),t=T^A&E,g[40]=t,o^=t,t=A^(E|~I),g[42]=t,i^=t,t=E^(I|_),g[44]=t,c^=t,t=I^_&T,g[46]=t,u^=t,t=_^(T|A),g[48]=t,h^=t,T=p[1]^b,A=m(p[13]^R,22),E=m(p[24]^S,21),I=m(p[36]^ot,10),_=m(p[49]^ft,7),t=T^A&E^Ye[X+24],g[1]=t,f=t,t=A^~E&I,g[3]=t,s=t,t=~E^(I|_),g[5]=t,a=t,t=I^_&T,g[7]=t,l=t,t=_^(T|A),g[9]=t,d=t,T=m(p[7]^ct,14),A=m(p[19]^ft,10),E=m(p[20]^x,1),I=m(p[32]^y,22),_=m(p[44]^S,30),t=T^A&E,g[11]=t,f^=t,t=A^(E|I),g[13]=t,s^=t,t=E^(~I|_),g[15]=t,a^=t,t=I^_&T,g[17]=t,l^=t,t=_^(T|A),g[19]=t,d^=t,T=p[2]^y,A=m(p[15]^Y,3),E=m(p[26]^ot,12),I=m(p[39]^ft,4),_=m(p[41]^b,9),t=T^A&E,g[21]=t,f^=t,t=A^(E|I),g[23]=t,s^=t,t=E^I&_,g[25]=t,a^=t,t=I^(_|~T),g[27]=t,l^=t,t=_^(T|A),g[29]=t,d^=t,T=m(p[8]^dt,13),A=m(p[11]^b,18),E=m(p[23]^R,5),I=m(p[34]^S,7),_=m(p[47]^ct,28),t=T^(A|E),g[31]=t,f^=t,t=A^E&~I,g[33]=t,s^=t,t=E^I&_,g[35]=t,a^=t,t=I^(_|T),g[37]=t,l^=t,t=_^T&A,g[39]=t,d^=t,T=m(p[5]^Y,31),A=m(p[16]^ot,27),E=m(p[28]^dt,19),I=m(p[30]^x,20),_=m(p[43]^R,1),t=T^A&E,g[41]=t,f^=t,t=A^(E|~I),g[43]=t,s^=t,t=E^(I|_),g[45]=t,a^=t,t=I^_&T,g[47]=t,l^=t,t=_^(T|A),g[49]=t,d^=t}}}function Xe(e){let n=(e^e>>>1)&572662306;return e^=n^n<<1,n=(e^e>>>2)&202116108,e^=n^n<<2,n=(e^e>>>4)&15728880,e^=n^n<<4,n=(e^e>>>8)&65280,e^n^n<<8}function Fr(e){let n=(e^e>>>8)&65280;return e^=n^n<<8,n=(e^e>>>4)&15728880,e^=n^n<<4,n=(e^e>>>2)&202116108,e^=n^n<<2,n=(e^e>>>1)&572662306,e^n^n<<1}function jn(e,n){for(let r=0;r<n;r+=2){let t=Xe(e[r]),o=Xe(e[r+1]);e[r]=t&65535|o<<16,e[r+1]=t>>>16|o&4294901760}}function Fn(e,n){for(let r=0;r<n;r+=2){let t=e[r],o=e[r+1];e[r]=Fr(t&65535|o<<16),e[r+1]=Fr(t>>>16|o&4294901760)}}function he(e){e[2]=~e[2],e[3]=~e[3],e[14]=~e[14],e[15]=~e[15],e[16]=~e[16],e[17]=~e[17],e[28]=~e[28],e[29]=~e[29],e[34]=~e[34],e[35]=~e[35],e[44]=~e[44],e[45]=~e[45]}var We=new Int32Array(50);function Hn(){for(let e=0;e<50;e++)We[e]=0}function $o(e,n){jn(e,50),he(e),Nn(e,We,n),he(e),Fn(e,50),Hn()}function Yo(e,n,r,t,o,f){jn(e,50),he(e);for(let i=0;i<t;i++,r+=o){for(let s=0;s<o;s+=2){let c=Xe(n[r+s]),a=Xe(n[r+s+1]);e[s]^=c&65535|a<<16,e[s+1]^=c>>>16|a&4294901760}Nn(e,We,f)}he(e),Fn(e,50),Hn()}var Qf=Uint8Array.prototype.set;function Xo(e,n,r,t,o,f,i,s){for(let l=0;l<n;l++)f[l]=e[l];f[n]^=r;let c=(n>>>3)+1<<1,a=n>=t-8;a&&(f[t-1]^=128),ye(i),jn(s,c),a||(s[(t>>>2)-1]=-2147483648),he(s),Nn(s,We,24),he(s),Fn(s,o+7>>>3<<1),ye(i),Hn();let u=new Uint8Array(o);for(let l=0;l<o;l++)u[l]=f[l];return u}var Un=class e{constructor(n,r,t){D(this,"state");D(this,"pos",0);D(this,"posOut",0);D(this,"finished",!1);D(this,"state32");D(this,"stateI32");D(this,"destroyed",!1);D(this,"blockLen");D(this,"suffix");D(this,"outputLen");D(this,"canXOF",!1);this.blockLen=n,this.suffix=r,this.outputLen=t;let o=new ArrayBuffer(200);this.state=new Uint8Array(o),this.state32=new Uint32Array(o),this.stateI32=new Int32Array(o)}clone(){return this._cloneInto()}keccak(){let{state32:n}=this;ye(n),$o(this.stateI32,24),ye(n),this.posOut=0,this.pos=0}update(n){qt(this),jt(n);let{blockLen:r,state:t,stateI32:o}=this,f=n.length,i=r>>>2,s=n.byteOffset%4===0&&f>=r?Xn(n):void 0;for(let c=0;c<f;){if(s!==void 0&&this.pos===0&&c%4===0&&f-c>=r){let u=Math.floor((f-c)/r);if(rn&&u>=2){Yo(o,s,c/4,u,i,24),c+=u*r,this.posOut=0;continue}for(let l=0,h=c/4;l<i;l++)o[l]^=s[h+l];c+=r,this.keccak();continue}let a=Math.min(r-this.pos,f-c);for(let u=0;u<a;u++)t[this.pos++]^=n[c++];this.pos===r&&this.keccak()}return this}digestInto(n){qt(this),se(n,this),this.finished=!0;let{state:r,suffix:t,pos:o,blockLen:f,outputLen:i}=this;r[o]^=t,r[f-1]^=128,this.keccak();for(let s=0;s<i;s++)n[s]=r[s];this.destroy()}digest(){qt(this);let n=new Uint8Array(this.outputLen);return this.digestInto(n),n}destroy(){this.destroyed=!0,this.state.fill(0)}_cloneInto(n){let{blockLen:r,suffix:t,outputLen:o}=this;return n||(n=new e(r,t,o)),n.blockLen=r,n.state32.set(this.state32),n.pos=this.pos,n.posOut=this.posOut,n.finished=this.finished,n.suffix=t,n.outputLen=o,n.destroyed=this.destroyed,n}},Wo=(e,n,r,t)=>{let o=ve(()=>new Un(n,e,r),t),f=new ArrayBuffer(200),i=new Uint8Array(f),s=new Uint32Array(f),c=new Int32Array(f),a=!1,u=(l,h)=>{let d=!a,x=d?f:new ArrayBuffer(200),b=d?i:new Uint8Array(x),y=d?s:new Uint32Array(x),R=d?c:new Int32Array(x);d&&(a=!0);try{return Xo(l,h,e,n,r,b,y,R)}finally{for(let S=0;S<50;S++)R[S]=0;d&&(a=!1)}};return ke(o,n-1,u)};var Hr=Wo(1,136,32);function Go(e,n,r,t){fe(e);let o=sn({dkLen:32,asyncTick:10},t,"opts",["c"]),{c:f,dkLen:i,asyncTick:s}=o;if(At(f,"c"),At(i,"dkLen"),At(s,"asyncTick"),f<1)throw new Error('"c" (iterations) must be >= 1');if(i<1)throw new RangeError('"dkLen" must be >= 1');if(i>(2**32-1)*e.outputLen)throw new RangeError("derived key too long");ee(i,"dkLen");let c=fn(n,"password");try{let a=fn(r,"salt");try{let u=new Uint8Array(i),{iHash:l,oHash:h,outputLen:d}=Ve.create(e,c),x=new Uint8Array(d),b=Qo(l,h,a,x);return{c:f,dkLen:i,asyncTick:s,DK:u,outputLen:d,eng:b}}finally{typeof r=="string"&&Mt(a)}}finally{typeof n=="string"&&Mt(c)}}function Qo(e,n,r,t){let o=new Uint8Array(4),f=pe(o),i=e._cloneInto().update(r),s=n._cloneInto(),c=e._cloneInto,a=n._cloneInto;return{u1:(u,l)=>{f.setInt32(0,u,!1),i._cloneInto(s).update(o).digestInto(t),n._cloneInto(s).update(t).digestInto(t),l.set(t.subarray(0,l.length))},rounds:(u,l)=>{for(let h=1;h<u;h++){c.call(e,s).update(t).digestInto(t),a.call(n,s).update(t).digestInto(t);for(let d=0;d<l.length;d++)l[d]^=t[d]}},output:u=>(e.destroy(),n.destroy(),i.destroy(),s.destroy(),Mt(t),u)}}async function Dr(e,n,r,t){let{c:o,dkLen:f,asyncTick:i,DK:s,outputLen:c,eng:a}=Go(e,n,r,t),u=()=>{a.output(s),Mt(s)};for(let l=1,h=0;h<f;l++,h+=c){let d=s.subarray(h,h+c);a.u1(l,d),await Gn(o-1,i,()=>{a.rounds(2,d)},u)}return a.output(s)}function Dn(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}var qn=e=>e?`"${e}" `:"";function qr(e,n=""){if(typeof e!="number")throw new TypeError(qn(n)+"expected number, got "+typeof e);if(!Number.isSafeInteger(e)||e<0)throw new RangeError(qn(n)+"expected integer >= 0, got "+e);return e}function Ct(e,n,r=""){if(Dn(e)&&(n===void 0||e.length===n))return e;n!==void 0&&qr(n,"length");let t=Dn(e),o=n!==void 0?` of length ${n}`:"",f=t?`length=${e.length}`:`type=${typeof e}`,i=qn(r)+"expected Uint8Array"+o+", got "+f;throw t?new RangeError(i):new TypeError(i)}function Mr(...e){for(let n=0;n<e.length;n++)e[n].fill(0)}var Pr=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function it(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function Cr(e,n){if(e=Ct(e),n=Ct(n),e.length!==n.length)return!1;let r=0;for(let t=0;t<e.length;t++)r|=e[t]^n[t];return r===0}function Mn(e,n,r=0){for(let t=r;t<e.length;t++)if(Dn(e[t]))throw new TypeError(n?"AAD expected as a single argument":"AAD not supported")}function Jo(e){if(!e)return!0;let n=new Error("cannot encrypt() twice with same key + nonce");throw Object.defineProperty(n,"code",{value:"ERR_CIPHER_ENCRYPT_TWICE"}),n}var zr=(e,n)=>{function r(t,...o){if(Ct(t,void 0,"key"),e.nonceLength!==void 0){let l=o[0];Ct(l,e.varSizeNonce?void 0:e.nonceLength,"nonce"),o[0]=Kr(l)}let f=e.tagLength,i=e.nonceLength!==void 0?1:0;e.withAAD||Mn(o,!1,i),e.withAAD&&o[i]!==void 0&&Ct(o[i],void 0,"AAD");let s=n(t,...o),c=(l,h)=>{if(h!==void 0){if(l!==2)throw new TypeError("cipher output not supported");Ct(h,void 0,"output")}},a=!1;return{encrypt(l,h){return a=Jo(a),Ct(l,void 0,"data"),c(s.encrypt.length,h),s.encrypt(l,h)},decrypt(l,h){if(Ct(l,void 0,"data"),f&&l.length<f)throw new Error('"ciphertext" expected length >= tagLength='+f);return c(s.decrypt.length,h),s.decrypt(l,h)}}}return Object.assign(r,e),r};function Kr(e){Ct(e);let n=new Uint8Array(e.length);return n.set(e),n}var Be=16,tf=512,ef=(()=>{let e=new Int32Array(256);for(let n=0;n<256;n++){let r=0;for(let t=0;t<8;t++)n&1<<t&&(r^=3774873600>>>7-t);e[n]=r}return e})(),G=new Int32Array(1024),Q=new Int32Array(1024),J=new Int32Array(1024),tt=new Int32Array(1024),V=new Int32Array(4),Dt=new Uint8Array(Be),Jt=(e,n)=>e[n]<<24|e[n+1]<<16|e[n+2]<<8|e[n+3],te=(e,n)=>e[n+3]<<24|e[n+2]<<16|e[n+1]<<8|e[n],Ge=(e,n,r)=>{e[n]=r>>>24,e[n+1]=r>>>16,e[n+2]=r>>>8,e[n+3]=r};function nf(e,n,r,t,o,f,i,s,c,a){let u=1<<f;for(let l=0;l<o;l++){let h=l*u;e[h]=0,n[h]=0,r[h]=0,t[h]=0;for(let d=u>>>1;d>=1;d>>>=1){let x=h+d;e[x]=i,n[x]=s,r[x]=c,t[x]=a;let b=-(a&1);a=a>>>1|c<<31,c=c>>>1|s<<31,s=s>>>1|i<<31,i=i>>>1^3774873600&b}for(let d=2;d<u;d<<=1){let x=h+d,b=e[x],y=n[x],R=r[x],S=t[x];for(let Y=1;Y<d;Y++){let ot=h+Y,ct=x+Y;e[ct]=b^e[ot],n[ct]=y^n[ot],r[ct]=R^r[ot],t[ct]=S^t[ot]}}}}function Ee(e,n,r,t,o,f,i,s,c){let a=0,u=0,l=0,h=0;for(let d=3;d>=0;d--){let x=d===3?c:d===2?s:d===1?i:f;if(o){if(d<3){let Y=h;h=l,l=u,u=a^Y<<31^Y<<30^Y<<25,a=Y^Y>>>1^Y>>>2^Y>>>7}let b=x>>>24,y=(x>>>16&255)+256,R=(x>>>8&255)+512,S=(x&255)+768;a^=e[b]^e[y]^e[R]^e[S],u^=n[b]^n[y]^n[R]^n[S],l^=r[b]^r[y]^r[R]^r[S],h^=t[b]^t[y]^t[R]^t[S]}else for(let b=0;b<4;b++){let y=ef[h&255];h=h>>>8|l<<24,l=l>>>8|u<<24,u=u>>>8|a<<24,a=a>>>8^y;let R=x>>>4&15,S=(x&15)+16;a^=e[R]^e[S],u^=n[R]^n[S],l^=r[R]^r[S],h^=t[R]^t[S],x>>>=8}}V[0]=a,V[1]=u,V[2]=l,V[3]=h}function Vr(e,n,r){let t=V[0],o=V[1],f=V[2],i=V[3];if(r)for(let s=0;s<n;s+=16){let c=i>>>24^e[s+3],a=((i>>>16^e[s+2])&255)+256,u=((i>>>8^e[s+1])&255)+512,l=((i^e[s])&255)+768,h=G[c]^G[a]^G[u]^G[l],d=Q[c]^Q[a]^Q[u]^Q[l],x=J[c]^J[a]^J[u]^J[l],b=tt[c]^tt[a]^tt[u]^tt[l],y=b;b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=f>>>24^e[s+7],a=((f>>>16^e[s+6])&255)+256,u=((f>>>8^e[s+5])&255)+512,l=((f^e[s+4])&255)+768,h^=G[c]^G[a]^G[u]^G[l],d^=Q[c]^Q[a]^Q[u]^Q[l],x^=J[c]^J[a]^J[u]^J[l],b^=tt[c]^tt[a]^tt[u]^tt[l],y=b,b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=o>>>24^e[s+11],a=((o>>>16^e[s+10])&255)+256,u=((o>>>8^e[s+9])&255)+512,l=((o^e[s+8])&255)+768,h^=G[c]^G[a]^G[u]^G[l],d^=Q[c]^Q[a]^Q[u]^Q[l],x^=J[c]^J[a]^J[u]^J[l],b^=tt[c]^tt[a]^tt[u]^tt[l],y=b,b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=t>>>24^e[s+15],a=((t>>>16^e[s+14])&255)+256,u=((t>>>8^e[s+13])&255)+512,l=((t^e[s+12])&255)+768,t=h^G[c]^G[a]^G[u]^G[l],o=d^Q[c]^Q[a]^Q[u]^Q[l],f=x^J[c]^J[a]^J[u]^J[l],i=b^tt[c]^tt[a]^tt[u]^tt[l]}else for(let s=0;s<n;s+=16){let c=i>>>24^e[s+12],a=((i>>>16^e[s+13])&255)+256,u=((i>>>8^e[s+14])&255)+512,l=((i^e[s+15])&255)+768,h=G[c]^G[a]^G[u]^G[l],d=Q[c]^Q[a]^Q[u]^Q[l],x=J[c]^J[a]^J[u]^J[l],b=tt[c]^tt[a]^tt[u]^tt[l],y=b;b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=f>>>24^e[s+8],a=((f>>>16^e[s+9])&255)+256,u=((f>>>8^e[s+10])&255)+512,l=((f^e[s+11])&255)+768,h^=G[c]^G[a]^G[u]^G[l],d^=Q[c]^Q[a]^Q[u]^Q[l],x^=J[c]^J[a]^J[u]^J[l],b^=tt[c]^tt[a]^tt[u]^tt[l],y=b,b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=o>>>24^e[s+4],a=((o>>>16^e[s+5])&255)+256,u=((o>>>8^e[s+6])&255)+512,l=((o^e[s+7])&255)+768,h^=G[c]^G[a]^G[u]^G[l],d^=Q[c]^Q[a]^Q[u]^Q[l],x^=J[c]^J[a]^J[u]^J[l],b^=tt[c]^tt[a]^tt[u]^tt[l],y=b,b=x,x=d,d=h^y<<31^y<<30^y<<25,h=y^y>>>1^y>>>2^y>>>7,c=t>>>24^e[s],a=((t>>>16^e[s+1])&255)+256,u=((t>>>8^e[s+2])&255)+512,l=((t^e[s+3])&255)+768,t=h^G[c]^G[a]^G[u]^G[l],o=d^Q[c]^Q[a]^Q[u]^Q[l],f=x^J[c]^J[a]^J[u]^J[l],i=b^tt[c]^tt[a]^tt[u]^tt[l]}V[0]=t,V[1]=o,V[2]=f,V[3]=i}function Zr(e,n,r,t,o){V[0]=0,V[1]=0,V[2]=0,V[3]=0;let f=o>tf;return nf(G,Q,J,tt,f?4:2,f?8:4,e,n,r,t),f?1024:32}function $r(){V[0]=0,V[1]=0,V[2]=0,V[3]=0}function de(e,n,r){let t=n.length,o=t-t%Be;if(o>0)if(e===1024)Vr(n,o,r);else for(let f=0;f<o;f+=Be)r?Ee(G,Q,J,tt,!1,V[0]^te(n,f+12),V[1]^te(n,f+8),V[2]^te(n,f+4),V[3]^te(n,f)):Ee(G,Q,J,tt,!1,V[0]^Jt(n,f),V[1]^Jt(n,f+4),V[2]^Jt(n,f+8),V[3]^Jt(n,f+12));if(o<t){Dt.fill(0),Dt.set(n.subarray(o));try{e===1024?Vr(Dt,Be,r):r?Ee(G,Q,J,tt,!1,V[0]^te(Dt,12),V[1]^te(Dt,8),V[2]^te(Dt,4),V[3]^te(Dt,0)):Ee(G,Q,J,tt,!1,V[0]^Jt(Dt,0),V[1]^Jt(Dt,4),V[2]^Jt(Dt,8),V[3]^Jt(Dt,12))}finally{Dt.fill(0)}}}function Qe(e,n,r,t,o){Ee(G,Q,J,tt,e===1024,V[0]^n,V[1]^r,V[2]^t,V[3]^o)}function Yr(){return V}function Pn(e,n,r,t,o,f,i){Ge(e,n,V[0]^r),Ge(e,n+4,V[1]^t),Ge(e,n+8,V[2]^o),Ge(e,n+12,V[3]^f),i&&e.subarray(n,n+Be).reverse()}function Cn(e){V.fill(0),Dt.fill(0),G.fill(0,0,e),Q.fill(0,0,e),J.fill(0,0,e),tt.fill(0,0,e)}var Kn=16;var rf=283;function of(e){if(![16,24,32].includes(e.length))throw new Error('"aes key" expected Uint8Array of length 16/24/32, got length='+e.length)}function Vn(e){return e<<1^rf&-(e>>7)}function Xr(e,n){let r=0;for(;n>0;n>>=1)r^=e&-(n&1),e=Vn(e);return r}var nt=(()=>{let e=new Uint8Array(256);for(let r=0,t=1;r<256;r++,t^=Vn(t))e[r]=t;let n=new Uint8Array(256);n[0]=99;for(let r=0;r<255;r++){let t=e[255-r];t|=t<<8,n[e[r]]=(t^t>>4^t>>5^t>>6^t>>7^99)&255}return Mr(e),n})();var ff=e=>e<<24|e>>>8,sf=e=>e<<8|e>>>24,tn=e=>{let n=new Int32Array(256);for(let r=0;r<256;r++){let t=nt[r],o=Xr(t,3)<<24|t<<16|t<<8|Xr(t,2);for(let f=0;f<e;f++)o=sf(o);n[r]=o}return n},L=tn(0),N=tn(1),j=tn(2),U=tn(3);var cf=(()=>{let e=new Uint8Array(16);for(let n=0,r=1;n<16;n++,r=Vn(r))e[n]=r;return e})(),v=new Int32Array(60),$=new Int32Array(4),Oe=new Int32Array(1024),xe=new Uint8Array(Kn),zn=new Uint8Array(Kn),Ie=(e,n)=>e[n]|e[n+1]<<8|e[n+2]<<16|e[n+3]<<24,Ae=(e,n,r)=>{e[n]=r,e[n+1]=r>>>8,e[n+2]=r>>>16,e[n+3]=r>>>24},Wr=e=>nt[e&255]|nt[e>>>8&255]<<8|nt[e>>>16&255]<<16|nt[e>>>24]<<24;function Gr(e,n){Ct(e,void 0,"aes key"),of(e);let r=e.length,t=r>>>2,o=r+28;for(let f=0,i=0;f<t;f++,i+=4)n[f]=Ie(e,i);for(let f=t;f<o;f++){let i=n[f-1];f%t===0?i=Wr(ff(i))^cf[f/t-1]:t>6&&(f&7)===4&&(i=Wr(i)),n[f]=n[f-t]^i}return o}function Je(e,n,r,t,o){let f=o-4;e^=v[0],n^=v[1],r^=v[2],t^=v[3];let i=0,s=0,c=0,a=0;for(let u=4;u<f-4;u+=8)i=L[e&255]^N[n>>>8&255]^j[r>>>16&255]^U[t>>>24]^v[u],s=L[n&255]^N[r>>>8&255]^j[t>>>16&255]^U[e>>>24]^v[u+1],c=L[r&255]^N[t>>>8&255]^j[e>>>16&255]^U[n>>>24]^v[u+2],a=L[t&255]^N[e>>>8&255]^j[n>>>16&255]^U[r>>>24]^v[u+3],e=L[i&255]^N[s>>>8&255]^j[c>>>16&255]^U[a>>>24]^v[u+4],n=L[s&255]^N[c>>>8&255]^j[a>>>16&255]^U[i>>>24]^v[u+5],r=L[c&255]^N[a>>>8&255]^j[i>>>16&255]^U[s>>>24]^v[u+6],t=L[a&255]^N[i>>>8&255]^j[s>>>16&255]^U[c>>>24]^v[u+7];i=L[e&255]^N[n>>>8&255]^j[r>>>16&255]^U[t>>>24]^v[f-4],s=L[n&255]^N[r>>>8&255]^j[t>>>16&255]^U[e>>>24]^v[f-3],c=L[r&255]^N[t>>>8&255]^j[e>>>16&255]^U[n>>>24]^v[f-2],a=L[t&255]^N[e>>>8&255]^j[n>>>16&255]^U[r>>>24]^v[f-1],$[0]=(nt[i&255]|nt[s>>>8&255]<<8|nt[c>>>16&255]<<16|nt[a>>>24]<<24)^v[f],$[1]=(nt[s&255]|nt[c>>>8&255]<<8|nt[a>>>16&255]<<16|nt[i>>>24]<<24)^v[f+1],$[2]=(nt[c&255]|nt[a>>>8&255]<<8|nt[i>>>16&255]<<16|nt[s>>>24]<<24)^v[f+2],$[3]=(nt[a&255]|nt[i>>>8&255]<<8|nt[s>>>16&255]<<16|nt[c>>>24]<<24)^v[f+3]}function af(e,n,r,t,o,f,i,s,c,a,u,l,h){let d=v[h],x=v[h+1],b=v[h+2],y=v[h+3],R=v[h+4],S=v[h+5],Y=v[h+6],ot=v[h+7],ct=v[h+8],dt=v[h+9],ft=v[h+10],T=v[h+11],A=v[h+12],E=v[h+13],I=v[h+14],_=v[h+15],vt=v[h+16],X=v[h+17],p=v[h+18],g=v[h+19],St=v[h+20],Rt=v[h+21],Ot=v[h+22],zt=v[h+23],Nt=v[h+24],F=v[h+25],O=v[h+26],w=v[h+27],B=v[h+28],k=v[h+29],H=v[h+30],M=v[h+31],q=v[12],P=v[13],K=v[14],st=v[15],rt=v[16],Z=v[17],bt=v[18],yt=v[19],Et=v[20],C=v[21],et=v[22],mt=v[23],It=v[24],_t=v[25],Kt=v[26],Lt=v[27];for(;u<l;u+=4,f++){let gt=e^(s?L[f^i]:U[f^i]),z=n^L[gt&255],W=r^U[gt>>>24],xt=t^j[gt>>>16&255],pt=o^N[gt>>>8&255],at=0,ut=0,lt=0,ht=0;h>12&&(at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^q,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^P,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^K,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^st,z=L[at&255]^N[ut>>>8&255]^j[lt>>>16&255]^U[ht>>>24]^rt,W=L[ut&255]^N[lt>>>8&255]^j[ht>>>16&255]^U[at>>>24]^Z,xt=L[lt&255]^N[ht>>>8&255]^j[at>>>16&255]^U[ut>>>24]^bt,pt=L[ht&255]^N[at>>>8&255]^j[ut>>>16&255]^U[lt>>>24]^yt,h>20&&(at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^Et,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^C,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^et,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^mt,z=L[at&255]^N[ut>>>8&255]^j[lt>>>16&255]^U[ht>>>24]^It,W=L[ut&255]^N[lt>>>8&255]^j[ht>>>16&255]^U[at>>>24]^_t,xt=L[lt&255]^N[ht>>>8&255]^j[at>>>16&255]^U[ut>>>24]^Kt,pt=L[ht&255]^N[at>>>8&255]^j[ut>>>16&255]^U[lt>>>24]^Lt)),at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^d,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^x,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^b,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^y,z=L[at&255]^N[ut>>>8&255]^j[lt>>>16&255]^U[ht>>>24]^R,W=L[ut&255]^N[lt>>>8&255]^j[ht>>>16&255]^U[at>>>24]^S,xt=L[lt&255]^N[ht>>>8&255]^j[at>>>16&255]^U[ut>>>24]^Y,pt=L[ht&255]^N[at>>>8&255]^j[ut>>>16&255]^U[lt>>>24]^ot,at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^ct,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^dt,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^ft,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^T,z=L[at&255]^N[ut>>>8&255]^j[lt>>>16&255]^U[ht>>>24]^A,W=L[ut&255]^N[lt>>>8&255]^j[ht>>>16&255]^U[at>>>24]^E,xt=L[lt&255]^N[ht>>>8&255]^j[at>>>16&255]^U[ut>>>24]^I,pt=L[ht&255]^N[at>>>8&255]^j[ut>>>16&255]^U[lt>>>24]^_,at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^vt,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^X,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^p,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^g,z=L[at&255]^N[ut>>>8&255]^j[lt>>>16&255]^U[ht>>>24]^St,W=L[ut&255]^N[lt>>>8&255]^j[ht>>>16&255]^U[at>>>24]^Rt,xt=L[lt&255]^N[ht>>>8&255]^j[at>>>16&255]^U[ut>>>24]^Ot,pt=L[ht&255]^N[at>>>8&255]^j[ut>>>16&255]^U[lt>>>24]^zt,at=L[z&255]^N[W>>>8&255]^j[xt>>>16&255]^U[pt>>>24]^Nt,ut=L[W&255]^N[xt>>>8&255]^j[pt>>>16&255]^U[z>>>24]^F,lt=L[xt&255]^N[pt>>>8&255]^j[z>>>16&255]^U[W>>>24]^O,ht=L[pt&255]^N[z>>>8&255]^j[W>>>16&255]^U[xt>>>24]^w,a[u]=c[u]^(nt[at&255]|nt[ut>>>8&255]<<8|nt[lt>>>16&255]<<16|nt[ht>>>24]<<24)^B,a[u+1]=c[u+1]^(nt[ut&255]|nt[lt>>>8&255]<<8|nt[ht>>>16&255]<<16|nt[at>>>24]<<24)^k,a[u+2]=c[u+2]^(nt[lt&255]|nt[ht>>>8&255]<<8|nt[at>>>16&255]<<16|nt[ut>>>24]<<24)^H,a[u+3]=c[u+3]^(nt[ht&255]|nt[at>>>8&255]<<8|nt[ut>>>16&255]<<16|nt[lt>>>24]<<24)^M}}function Qr(e,n,r,t,o,f,i,s,c,a){let u=(n?t:it(i))>>>0;if(a<=8){for(let X=0;X<a;X+=4)if(n?t=u:i=it(u),Je(t,o,f,i,e),c[X]=s[X]^$[0],c[X+1]=s[X+1]^$[1],c[X+2]=s[X+2]^$[2],c[X+3]=s[X+3]^$[3],u=u+1>>>0,!r&&!n&&u===0){let p=it(f)+1>>>0;if(f=it(p),p===0){let g=it(o)+1>>>0;o=it(g),g===0&&(t=it(it(t)+1>>>0))}}n?t=u:i=it(u),$[0]=t,$[1]=o,$[2]=f,$[3]=i;return}let l=v[0],h=v[1],d=v[2],x=v[3],b=v[4],y=v[5],R=v[6],S=v[7],Y=v[8],ot=v[9],ct=v[10],dt=v[11],ft=e-32,T=n?l&255:x>>>24,A,E,I,_;if(n){let X=o^h,p=f^d,g=i^x;A=N[X>>>8&255]^j[p>>>16&255]^U[g>>>24]^b,E=L[X&255]^N[p>>>8&255]^j[g>>>16&255]^y,I=L[p&255]^N[g>>>8&255]^U[X>>>24]^R,_=L[g&255]^j[X>>>16&255]^U[p>>>24]^S}else{let X=t^l,p=o^h,g=f^d;A=L[X&255]^N[p>>>8&255]^j[g>>>16&255]^b,E=L[p&255]^N[g>>>8&255]^U[X>>>24]^y,I=L[g&255]^j[X>>>16&255]^U[p>>>24]^R,_=N[X>>>8&255]^j[p>>>16&255]^U[g>>>24]^S}let vt=0;for(;vt<a;){let X=u&255,p=256-X<<2,g=vt+p<a?vt+p:a,St,Rt,Ot;if(n){let k=u^l;St=E^U[k>>>24],Rt=I^j[k>>>16&255],Ot=_^N[k>>>8&255]}else{let k=it(u)^x;St=E^j[k>>>16&255],Rt=I^N[k>>>8&255],Ot=_^L[k&255]}let zt=N[St>>>8&255]^j[Rt>>>16&255]^U[Ot>>>24]^Y,Nt=L[St&255]^N[Rt>>>8&255]^j[Ot>>>16&255]^ot,F=L[Rt&255]^N[Ot>>>8&255]^U[St>>>24]^ct,O=L[Ot&255]^j[St>>>16&255]^U[Rt>>>24]^dt;af(A,zt,Nt,F,O,X,T,n,s,c,vt,g,ft);let w=g-vt>>>2,B=u+w>>>0;if(!r&&!n&&B<u){let k=it(f)+1>>>0;if(f=it(k),k===0){let P=it(o)+1>>>0;o=it(P),P===0&&(t=it(it(t)+1>>>0))}let H=t^l,M=o^h,q=f^d;A=L[H&255]^N[M>>>8&255]^j[q>>>16&255]^b,E=L[M&255]^N[q>>>8&255]^U[H>>>24]^y,I=L[q&255]^j[H>>>16&255]^U[M>>>24]^R,_=N[H>>>8&255]^j[M>>>16&255]^U[q>>>24]^S}u=B,vt=g}n?t=u:i=it(u),$[0]=t,$[1]=o,$[2]=f,$[3]=i}var Jr=1073741824;function to(e,n,r,t,o,f,i,s,c){let a=s.length,u=a-a%Kn;if(u>0)if(Pr&&((s.byteOffset|c.byteOffset)&3)===0){let l=0;for(;l<u;){let h=u-l>Jr?Jr:u-l,d=h>>>2,x=new Int32Array(s.buffer,s.byteOffset+l,d),b=new Int32Array(c.buffer,c.byteOffset+l,d);Qr(e,n,r,t,o,f,i,x,b,d),t=$[0],o=$[1],f=$[2],i=$[3],l+=h}}else try{let l=0;for(;l<u;){let h=u-l>4096?4096:u-l,d=h>>>2;for(let x=0,b=l;x<d;x++,b+=4)Oe[x]=Ie(s,b);Qr(e,n,r,t,o,f,i,Oe,Oe,d),t=$[0],o=$[1],f=$[2],i=$[3];for(let x=0,b=l;x<d;x++,b+=4)Ae(c,b,Oe[x]);l+=h}}finally{Oe.fill(0)}if(u<a){Je(t,o,f,i,e);try{Ae(xe,0,$[0]),Ae(xe,4,$[1]),Ae(xe,8,$[2]),Ae(xe,12,$[3]);for(let l=u,h=0;l<a;l++,h++)c[l]=s[l]^xe[h]}finally{xe.fill(0)}}$[0]=t,$[1]=o,$[2]=f,$[3]=i}function eo(e,n,r,t){let o=n*8,f=r*8,i=Math.floor(o/4294967296)|0,s=o|0,c=Math.floor(f/4294967296)|0,a=f|0;t?Qe(e,c,a,i,s):Qe(e,i,s,c,a)}var no=zr({blockSize:16,nonceLength:12,tagLength:16,withAAD:!0,varSizeNonce:!0},function(n,r,t,...o){if(Mn(o,!0),r.length<8)throw new Error("aes/gcm: invalid nonce length");let f=16,i=r.length===12;function s(c,a){let u=t?t.length:0;Je(0,0,0,0,c);let l=i?a+u:a+u+r.length,h=Zr(it($[0]),it($[1]),it($[2]),it($[3]),l),d,x,b,y;if(i)d=Ie(r,0),x=Ie(r,4),b=Ie(r,8),y=16777216;else{de(h,r,!1);let dt=r.length*8;Qe(h,0,0,Math.floor(dt/4294967296)|0,dt|0);let ft=Yr();d=it(ft[0]),x=it(ft[1]),b=it(ft[2]),y=it(ft[3]),$r()}Je(d,x,b,y,c);let R=it($[0]),S=it($[1]),Y=it($[2]),ot=it($[3]),ct=it(it(y)+1>>>0);return{wipeLen:h,aadLen:u,j0:d,j1:x,j2:b,c3:ct,tm0:R,tm1:S,tm2:Y,tm3:ot}}return{encrypt(c){let a=c.length,u=0;try{let l=Gr(n,v),h=new Uint8Array(a+f),d=s(l,a);u=d.wipeLen;let x=h.subarray(0,a);return to(l,!1,!0,d.j0,d.j1,d.j2,d.c3,c,x),t&&d.aadLen&&de(u,t,!1),a&&de(u,x,!1),eo(u,d.aadLen,a,!1),Pn(h,a,d.tm0,d.tm1,d.tm2,d.tm3,!1),h}finally{v.fill(0),$.fill(0),u&&Cn(u)}},decrypt(c){let a=c.subarray(0,-f),u=c.subarray(-f),l=a.length,h=0;try{let d=Gr(n,v),x=s(d,l);if(h=x.wipeLen,t&&x.aadLen&&de(h,t,!1),l&&de(h,a,!1),eo(h,x.aadLen,l,!1),Pn(zn,0,x.tm0,x.tm1,x.tm2,x.tm3,!1),!Cr(zn,u))throw new Error("aes-gcm: invalid tag");let b=new Uint8Array(l);return to(d,!1,!0,x.j0,x.j1,x.j2,x.c3,a,b),b}finally{v.fill(0),$.fill(0),zn.fill(0),h&&Cn(h)}}}});globalThis.NobleKit={secp256k1:jr,keccak_256:Hr,sha256:Le,pbkdf2Async:Dr,gcm:no};})();
+// ============================================================================
+// Poursuite ALO pour Hyperliquid : cœur (signature, coffre de la clé, moteur).
+// Ce fichier ne touche pas à l'écran : il est testé à part, puis recopié dans la page.
+// ============================================================================
+const HL = {
+  API: "https://api.hyperliquid.xyz",
+  ACTIF: "BTC",
+  PAUSE_MS: 700,            // rythme de la poursuite
+  DELAI_APPEL_MS: 8000,     // au-delà, un appel réseau est considéré comme perdu
+  PEREMPTION_ORDRE_MS: 12000, // un ordre qui arriverait plus tard que ça est refusé par Hyperliquid
+  VALEUR_MIN_USD: 10,       // minimum d'Hyperliquid par ordre
+  ITERATIONS: 150000,       // dérivation de la clé du coffre à partir du code
+};
+
+// ----------------------------- petits outils -----------------------------
+const hexa = (o) => Array.from(o, (x) => x.toString(16).padStart(2, "0")).join("");
+function octetsDepuisHexa(h) {
+  const s = String(h).trim().replace(/^0x/i, "");
+  if (s.length % 2 || /[^0-9a-f]/i.test(s)) throw new Error("hexadécimal invalide");
+  const o = new Uint8Array(s.length / 2);
+  for (let i = 0; i < o.length; i++) o[i] = parseInt(s.substr(i * 2, 2), 16);
+  return o;
+}
+const texteEnOctets = (t) => new TextEncoder().encode(t);
+function coller(...parts) {
+  const o = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let i = 0;
+  for (const p of parts) { o.set(p, i); i += p.length; }
+  return o;
+}
+function entier64(n) { // 8 octets, gros-boutiste
+  const o = new Uint8Array(8);
+  let v = BigInt(n);
+  for (let i = 7; i >= 0; i--) { o[i] = Number(v & 0xffn); v >>= 8n; }
+  return o;
+}
+function mot32(o) { // complète à gauche sur 32 octets
+  const r = new Uint8Array(32);
+  r.set(o, 32 - o.length);
+  return r;
+}
+
+// ----------------------------- msgpack (sous-ensemble utile) -----------------------------
+// Hyperliquid hache l'action encodée en msgpack : l'ordre des clés et l'encodage doivent être
+// exactement ceux du SDK officiel. Ce sous-ensemble couvre tout ce que la page envoie.
+function msgpack(v) {
+  if (v === null || v === undefined) return Uint8Array.of(0xc0);
+  if (v === true) return Uint8Array.of(0xc3);
+  if (v === false) return Uint8Array.of(0xc2);
+  if (typeof v === "number") {
+    if (!Number.isInteger(v) || v < 0) throw new Error("msgpack : seuls les entiers positifs sont prévus");
+    if (v < 0x80) return Uint8Array.of(v);
+    if (v < 0x100) return Uint8Array.of(0xcc, v);
+    if (v < 0x10000) return Uint8Array.of(0xcd, v >> 8, v & 0xff);
+    if (v < 0x100000000) return Uint8Array.of(0xce, (v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff);
+    if (!Number.isSafeInteger(v)) throw new Error("msgpack : entier trop grand");
+    return coller(Uint8Array.of(0xcf), entier64(v));
+  }
+  if (typeof v === "string") {
+    const o = texteEnOctets(v), n = o.length;
+    if (n < 32) return coller(Uint8Array.of(0xa0 | n), o);
+    if (n < 0x100) return coller(Uint8Array.of(0xd9, n), o);
+    if (n < 0x10000) return coller(Uint8Array.of(0xda, n >> 8, n & 0xff), o);
+    throw new Error("msgpack : texte trop long");
+  }
+  if (Array.isArray(v)) {
+    if (v.length >= 16) throw new Error("msgpack : tableau trop long");
+    return coller(Uint8Array.of(0x90 | v.length), ...v.map(msgpack));
+  }
+  if (typeof v === "object") {
+    const cles = Object.keys(v);
+    if (cles.length >= 16) throw new Error("msgpack : objet trop grand");
+    return coller(Uint8Array.of(0x80 | cles.length), ...cles.flatMap((c) => [msgpack(c), msgpack(v[c])]));
+  }
+  throw new Error("msgpack : type non prévu");
+}
+
+// ----------------------------- signature des actions -----------------------------
+function kit() {
+  const k = globalThis.NobleKit;
+  if (!k) throw new Error("bibliothèque de signature absente");
+  return k;
+}
+function hacheAction(action, nonce, expireApres) {
+  // Même construction que action_hash() du SDK officiel, sans coffre (vault).
+  let d = coller(msgpack(action), entier64(nonce), Uint8Array.of(0));
+  if (expireApres !== null && expireApres !== undefined) d = coller(d, Uint8Array.of(0), entier64(expireApres));
+  return kit().keccak_256(d);
+}
+let _separateur = null;
+function separateurDomaine() {
+  if (_separateur) return _separateur;
+  const k = kit().keccak_256;
+  const typeDomaine = k(texteEnOctets("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"));
+  _separateur = k(coller(typeDomaine, k(texteEnOctets("Exchange")), k(texteEnOctets("1")), mot32(Uint8Array.of(0x05, 0x39)), new Uint8Array(32)));
+  return _separateur; // chainId 1337, contrat nul
+}
+function condenseAgent(hache, mainnet) {
+  const k = kit().keccak_256;
+  const typeAgent = k(texteEnOctets("Agent(string source,bytes32 connectionId)"));
+  const structure = k(coller(typeAgent, k(texteEnOctets(mainnet ? "a" : "b")), hache));
+  return k(coller(Uint8Array.of(0x19, 0x01), separateurDomaine(), structure));
+}
+function signerAction(action, nonce, expireApres, cle, mainnet = true) {
+  const condense = condenseAgent(hacheAction(action, nonce, expireApres), mainnet);
+  const s = kit().secp256k1.sign(condense, cle, { prehash: false, format: "recovered" }); // 1 octet de récupération + r + s
+  return { r: "0x" + hexa(s.slice(1, 33)), s: "0x" + hexa(s.slice(33, 65)), v: 27 + s[0] };
+}
+function adresseDeCle(cle) {
+  const pub = kit().secp256k1.getPublicKey(cle, false);
+  return "0x" + hexa(kit().keccak_256(pub.slice(1)).slice(12));
+}
+function lireCle(texte) {
+  const o = octetsDepuisHexa(texte);
+  if (o.length !== 32) throw new Error("une clé privée fait 64 caractères hexadécimaux");
+  adresseDeCle(o); // lève une erreur si la clé n'est pas valide
+  return o;
+}
+
+// ----------------------------- coffre : la clé chiffrée par un code -----------------------------
+async function cleDuCoffre(code, sel, iterations) {
+  return kit().pbkdf2Async(kit().sha256, texteEnOctets(code), sel, { c: iterations, dkLen: 32 });
+}
+async function chiffrerCle(cle, code, alea = (n) => crypto.getRandomValues(new Uint8Array(n)), iterations = HL.ITERATIONS) {
+  const sel = alea(16), nonce = alea(12);
+  const k = await cleDuCoffre(code, sel, iterations);
+  return { v: 1, it: iterations, sel: hexa(sel), nonce: hexa(nonce), ct: hexa(kit().gcm(k, nonce).encrypt(cle)) };
+}
+async function dechiffrerCle(coffre, code) {
+  const k = await cleDuCoffre(code, octetsDepuisHexa(coffre.sel), coffre.it);
+  try { return kit().gcm(k, octetsDepuisHexa(coffre.nonce)).decrypt(octetsDepuisHexa(coffre.ct)); }
+  catch (e) { throw new Error("code incorrect"); }
+}
+
+// ----------------------------- nombres -----------------------------
+// Hyperliquid signe les nombres sous leur forme la plus courte : « 148.5 », jamais « 148.50 ».
+function sansZeros(t) { return t.indexOf(".") < 0 ? t : (t.replace(/0+$/, "").replace(/\.$/, "") || "0"); }
+// Tronque une taille au nombre de décimales de l'actif, sans jamais arrondir vers le haut.
+function tailleEnTexte(x, decimales) {
+  const f = Math.pow(10, decimales);
+  return sansZeros((Math.floor(x * f + 1e-7) / f).toFixed(decimales));
+}
+// Plus petit écart de prix admis à ce niveau de prix (perps) : 5 chiffres significatifs, au plus
+// (6 - décimales de taille) décimales, et les prix entiers sont toujours admis.
+function pasDePrix(px, decimalesTaille) {
+  const parChiffres = Number("1e" + (Math.floor(Math.log10(px) + 1e-12) - 4));
+  return Math.max(Math.min(parChiffres, 1), Number("1e-" + (6 - decimalesTaille)));
+}
+function decimalesDePrix(px, decimalesTaille) {
+  const pas = pasDePrix(px, decimalesTaille);
+  return pas >= 1 ? 0 : Math.round(-Math.log10(pas));
+}
+function prixEnTexte(px, decimalesTaille) {
+  const pas = pasDePrix(px, decimalesTaille);
+  return sansZeros((Math.round(px / pas) * pas).toFixed(decimalesDePrix(px, decimalesTaille)));
+}
+
+// ----------------------------- accès à Hyperliquid -----------------------------
+// « aller » est la fonction fetch du navigateur (ou un faux réseau pendant les tests).
+function creerApi(aller, base = HL.API) {
+  async function poster(chemin, corps, options = {}) {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const minuteur = ctl ? setTimeout(() => ctl.abort(), HL.DELAI_APPEL_MS) : null;
+    try {
+      const r = await aller(base + chemin, Object.assign({ method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corps), cache: "no-store" }, options, ctl ? { signal: ctl.signal } : {}));
+      const texte = await r.text();
+      let json = null;
+      try { json = JSON.parse(texte); } catch (e) {}
+      if (!r.ok) throw new Error(`Hyperliquid a répondu ${r.status}${texte ? " : " + texte.slice(0, 140) : ""}`);
+      return json;
+    } finally { if (minuteur) clearTimeout(minuteur); }
+  }
+  return {
+    info: (corps) => poster("/info", corps),
+    echange: (charge, options) => poster("/exchange", charge, options),
+    base,
+  };
+}
+// Signataire : garde la clé en mémoire et fabrique les charges signées. Les numéros (nonces) ne reculent jamais.
+function creerSignataire(cle, { mainnet = true, maintenant = () => Date.now() } = {}) {
+  let dernier = 0;
+  function numero() { dernier = Math.max(maintenant(), dernier + 1); return dernier; }
+  return {
+    adresse: adresseDeCle(cle),
+    charge(action, { perime = null } = {}) {
+      const nonce = numero();
+      const expire = perime === null ? null : nonce + perime;
+      const charge = { action, nonce, signature: signerAction(action, nonce, expire, cle, mainnet), vaultAddress: null };
+      if (expire !== null) charge.expiresAfter = expire;
+      return charge;
+    },
+  };
+}
+const actionOrdre = (actif, achat, prix, taille, reduire) =>
+  ({ type: "order", orders: [{ a: actif, b: achat, p: prix, s: taille, r: reduire, t: { limit: { tif: "Alo" } } }], grouping: "na" });
+const actionAnnuler = (actif, oid) => ({ type: "cancel", cancels: [{ a: actif, o: oid }] });
+
+// Lit la réponse d'Hyperliquid à un ordre. Rend { pose: oid } | { rempli, oid } | { refusPostOnly } | { erreur }.
+function lireReponseOrdre(rep) {
+  if (!rep || rep.status !== "ok") return { erreur: rep && typeof rep.response === "string" ? rep.response : "réponse inattendue d'Hyperliquid" };
+  const s = rep.response && rep.response.data && Array.isArray(rep.response.data.statuses) ? rep.response.data.statuses[0] : null;
+  if (!s) return { erreur: "réponse sans statut" };
+  if (s.resting) return { pose: s.resting.oid };
+  if (s.filled) return { rempli: Number(s.filled.totalSz), oid: s.filled.oid, prix: Number(s.filled.avgPx) };
+  if (s.error) return /post.?only|immediately match|would have matched|bbo|badalopx/i.test(s.error) ? { refusPostOnly: s.error } : { erreur: s.error };
+  return { erreur: "statut inconnu : " + JSON.stringify(s).slice(0, 120) };
+}
+function lireReponseAnnulation(rep) {
+  if (!rep || rep.status !== "ok") return { erreur: rep && typeof rep.response === "string" ? rep.response : "réponse inattendue" };
+  const s = rep.response && rep.response.data && Array.isArray(rep.response.data.statuses) ? rep.response.data.statuses[0] : null;
+  if (s === "success") return { ok: true };
+  return { dejaFini: true, detail: s && s.error ? s.error : "" }; // déjà rempli ou déjà annulé : l'état de l'ordre tranchera
+}
+function meilleursPrix(carnet) {
+  const n = carnet && carnet.levels;
+  if (!n || !n[0] || !n[1] || !n[0].length || !n[1].length) throw new Error("carnet vide");
+  return { achat: Number(n[0][0].px), vente: Number(n[1][0].px), tailleAchat: Number(n[0][0].sz), tailleVente: Number(n[1][0].sz) };
+}
+
+// ----------------------------- le moteur de poursuite -----------------------------
+// Pose un ordre ALO au meilleur prix de son côté, le replace quand le carnet s'éloigne, et s'arrête
+// quand la taille voulue est remplie, sur demande, après le délai, ou si le prix sort de l'écart permis.
+// Règles de sûreté :
+//  - un seul ordre à la fois ;
+//  - jamais de nouvel ordre tant que le sort du précédent n'est pas connu (rempli de combien, annulé ou non) ;
+//  - chaque ordre porte un identifiant choisi par la page et une date de péremption : si l'envoi se perd
+//    en route, on peut le retrouver, et passé la péremption il ne peut plus arriver.
+const FINI_PAR_NOUS = "canceled";
+class Poursuite {
+  constructor(o) {
+    this.api = o.api; this.signataire = o.signataire; this.compte = o.compte;
+    this.actif = o.actif; this.decimales = o.decimales; this.nom = o.nom || HL.ACTIF;
+    this.achat = !!o.achat; this.cible = o.taille; this.reduire = !!o.reduire;
+    this.ecartPct = o.ecartPct; this.dureeMs = o.dureeS * 1000;
+    this.simulation = !!o.simulation;
+    this.maintenant = o.maintenant || (() => Date.now());   // horloge de l'appareil, pour les durées
+    this.heure = o.heure || this.maintenant;                // heure d'Hyperliquid, pour les péremptions
+    this.surHeure = o.surHeure || (() => {});
+    this.attendre = o.attendre || ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.alea = o.alea || ((n) => crypto.getRandomValues(new Uint8Array(n)));
+    this.surEtat = o.surEtat || (() => {});
+    this.dire = o.dire || (() => {});
+    this.memoriser = o.memoriser || (() => {}); // garde l'identifiant de l'ordre en cours, pour le retrouver après une coupure
+    this.rempli = 0; this.ordre = null; this.enAttente = null; this.ordres = []; this.replacements = 0; this.refus = 0;
+    this.arretDemande = false; this.fin = null; this.prixDepart = null; this.limite = null; this.debut = null;
+    this.echecs = 0; this._faux = 0; this.seuil = Math.pow(10, -this.decimales) / 2;
+  }
+  arreter() { this.arretDemande = true; }
+  reste() { return Math.max(0, this.cible - this.rempli); }
+  etat() {
+    return { cible: this.cible, rempli: this.rempli, ordre: this.ordre ? { prix: this.ordre.prix, taille: this.ordre.taille, reste: Math.max(0, this.ordre.taille - this.ordre.compte), oid: this.ordre.oid } : null,
+      enAttente: !!this.enAttente, replacements: this.replacements, prixDepart: this.prixDepart, limite: this.limite, fin: this.fin,
+      debut: this.debut, achat: this.achat, dureeMs: this.dureeMs, arretDemande: this.arretDemande, carnet: this.dernierCarnet || null };
+  }
+  _publier() { try { this.surEtat(this.etat()); } catch (e) {} }
+
+  async _carnet() {
+    const brut = await this.api.info({ type: "l2Book", coin: this.nom });
+    if (brut && brut.time) this.surHeure(brut.time);
+    this.dernierCarnet = meilleursPrix(brut);
+    return this.dernierCarnet;
+  }
+
+  // Prix auquel se placer : au meilleur prix de son côté, ou un cran devant si l'écart achat-vente le permet.
+  _prixVise(c) {
+    if (this.achat) {
+      const pas = pasDePrix(c.achat, this.decimales), devant = c.achat + pas;
+      return devant < c.vente - pas / 2 ? devant : c.achat;
+    }
+    const pas = pasDePrix(c.vente * (1 - 1e-9), this.decimales), devant = c.vente - pas;
+    return devant > c.achat + pas / 2 ? devant : c.vente;
+  }
+  _p(x) { return prixEnTexte(x, this.decimales); }
+  _horsLimite(prix) { return this.achat ? prix > this.limite * (1 + 1e-12) : prix < this.limite * (1 - 1e-12); }
+
+  // Un envoi d'ordre s'est perdu en route : on cherche l'ordre par son identifiant avant de faire quoi que ce soit d'autre.
+  async _eclaircir() {
+    const a = this.enAttente;
+    const r = await this.api.info({ type: "orderStatus", user: this.compte, oid: a.cloid });
+    if (r && r.status === "order" && r.order && r.order.order) {
+      this.ordre = { oid: r.order.order.oid, cloid: a.cloid, prix: a.prix, taille: a.taille, compte: 0, retrouve: true };
+      this.ordres.push(this.ordre.oid);
+      this.enAttente = null;
+      this.memoriser({ oid: this.ordre.oid, cloid: a.cloid, nom: this.nom, t: this.maintenant() });
+      this.dire("L'envoi avait bien abouti : ordre retrouvé chez Hyperliquid.");
+    } else if (this.heure() > a.expire + 3000) {
+      this.enAttente = null;
+      this.memoriser(null);
+      this.dire("L'envoi perdu n'est jamais arrivé chez Hyperliquid (délai dépassé).");
+    }
+  }
+
+  // Fait le point sur l'ordre en cours : ajoute ce qui a été rempli, et dit s'il est encore au carnet.
+  // Rend "aucun" | "ouvert" | "rempli" | "annule" | "refuse" | "ferme".
+  async _pointer(carnet) {
+    const o = this.ordre;
+    if (!o) return "aucun";
+    if (this.simulation) {
+      const m = pasDePrix(o.prix, this.decimales) / 4;
+      const touche = this.achat ? carnet.vente <= o.prix + m : carnet.achat >= o.prix - m;
+      if (touche) { this.rempli += o.taille; this.ordre = null; return "rempli"; }
+      return "ouvert";
+    }
+    const r = await this.api.info({ type: "orderStatus", user: this.compte, oid: o.oid });
+    if (!r || r.status !== "order" || !r.order || !r.order.order) {
+      // Hyperliquid ne connaît pas encore l'ordre (propagation) : on attend, on ne suppose rien.
+      o.inconnu = (o.inconnu || 0) + 1;
+      if (o.inconnu >= 10) throw new Error("ordre introuvable chez Hyperliquid");
+      return "ouvert";
+    }
+    o.inconnu = 0;
+    const restant = Number(r.order.order.sz), statut = String(r.order.status);
+    if (statut === "open") {
+      const fait = Math.max(0, o.taille - restant);
+      this.rempli += fait - o.compte; o.compte = fait; // n'ajoute que le nouveau remplissage
+      return "ouvert";
+    }
+    if (statut === "filled") {
+      this.rempli += o.taille - o.compte; o.compte = o.taille;
+      this.ordre = null; this.memoriser(null);
+      return "rempli";
+    }
+    if (/rejected$/i.test(statut)) { // jamais entré au carnet (par exemple un ALO qui aurait croisé)
+      this.ordre = null; this.memoriser(null); this.refus++;
+      return "refuse";
+    }
+    const fait = Math.max(0, o.taille - restant);
+    this.rempli += fait - o.compte; o.compte = fait;
+    this.ordre = null; this.memoriser(null);
+    this.dernierStatut = statut;
+    return o.annulationDemandee && statut === FINI_PAR_NOUS ? "annule" : "ferme";
+  }
+
+  async _annuler() {
+    const o = this.ordre;
+    if (!o) return;
+    if (this.simulation) { this.ordre = null; return; }
+    o.annulationDemandee = true;
+    const rep = lireReponseAnnulation(await this.api.echange(this.signataire.charge(actionAnnuler(this.actif, o.oid))));
+    if (rep.erreur) throw Object.assign(new Error("annulation refusée : " + rep.erreur), { definitif: true });
+    // Annulé ou déjà fini : dans les deux cas, on relit l'ordre jusqu'à ce qu'il ne soit plus ouvert.
+    for (let i = 0; i < 10; i++) {
+      const etat = await this._pointer(null);
+      if (etat !== "ouvert") return;
+      await this.attendre(250);
+    }
+    throw new Error("l'ordre apparaît encore ouvert après l'annulation");
+  }
+
+  async _poser(prix) {
+    const taille = tailleEnTexte(this.reste(), this.decimales);
+    if (Number(taille) <= 0 || Number(taille) * prix < HL.VALEUR_MIN_USD) return "trop petit";
+    const prixTexte = prixEnTexte(prix, this.decimales);
+    if (this.simulation) {
+      this.ordre = { oid: "simulation-" + (++this._faux), prix: Number(prixTexte), taille: Number(taille), compte: 0 };
+      this.ordres.push(this.ordre.oid);
+      return "pose";
+    }
+    const cloid = "0x" + hexa(this.alea(16));
+    const action = actionOrdre(this.actif, this.achat, prixTexte, taille, this.reduire);
+    action.orders[0].c = cloid;
+    const charge = this.signataire.charge(action, { perime: HL.PEREMPTION_ORDRE_MS });
+    this.memoriser({ cloid, nom: this.nom, t: this.maintenant() });
+    let brut;
+    try { brut = await this.api.echange(charge); }
+    catch (e) {
+      // On ne sait pas si l'ordre est parti : il sera recherché avant toute autre action.
+      this.enAttente = { cloid, prix: Number(prixTexte), taille: Number(taille), expire: charge.expiresAfter };
+      throw e;
+    }
+    const rep = lireReponseOrdre(brut);
+    if (rep.erreur) { this.memoriser(null); throw Object.assign(new Error(rep.erreur), { definitif: true }); }
+    if (rep.refusPostOnly) { this.memoriser(null); this.refus++; return "refus"; }
+    if (rep.rempli !== undefined) { this.memoriser(null); this.rempli += rep.rempli; this.ordres.push(rep.oid); return "rempli"; }
+    this.ordre = { oid: rep.pose, cloid, prix: Number(prixTexte), taille: Number(taille), compte: 0 };
+    this.ordres.push(rep.pose);
+    this.memoriser({ oid: rep.pose, cloid, nom: this.nom, t: this.maintenant() });
+    return "pose";
+  }
+
+  _finir(raison, detail) {
+    this.fin = { raison, detail: detail || "", rempli: this.rempli, cible: this.cible, ordreLaisse: !!(this.ordre || this.enAttente) };
+    this._publier();
+    return this.fin;
+  }
+
+  // Un tour de boucle. Rend le résultat final, ou null s'il faut continuer.
+  async _tour() {
+    const carnet = await this._carnet();
+    if (this.enAttente) {
+      await this._eclaircir();
+      if (this.enAttente) return null; // sort encore inconnu : on ne fait rien d'autre
+    }
+    const etat = await this._pointer(carnet);
+    if (etat === "rempli") this.dire(`Rempli : ${tailleEnTexte(this.rempli, this.decimales)} sur ${tailleEnTexte(this.cible, this.decimales)}.`);
+    if (etat === "ferme" || etat === "annule") {
+      return this._finir("erreur", `l'ordre a été annulé en dehors de cette page (par toi ou par Hyperliquid, état « ${this.dernierStatut} »). Vérifie ta position.`);
+    }
+    if (this.reste() < this.seuil) {
+      if (this.ordre) await this._annuler();
+      return this._finir("rempli");
+    }
+    const raisonArret = this.arretDemande ? "arrete" : (this.maintenant() - this.debut >= this.dureeMs ? "delai" : null);
+    if (raisonArret) {
+      if (this.ordre) await this._annuler();
+      return this._finir(this.reste() < this.seuil ? "rempli" : raisonArret);
+    }
+    const vise = this._prixVise(carnet);
+    if (this.ordre) {
+      // Encore bien placé tant que personne n'est passé devant nous.
+      const marge = pasDePrix(this.ordre.prix, this.decimales) / 4;
+      const devance = this.achat ? carnet.achat > this.ordre.prix + marge : carnet.vente < this.ordre.prix - marge;
+      if (!devance) return null;
+      const ancien = this.ordre.prix;
+      await this._annuler();
+      if (this.reste() < this.seuil) return this._finir("rempli");
+      if (this._horsLimite(vise)) return this._finir("ecart", `le prix est sorti de l'écart permis (limite ${this._p(this.limite)})`);
+      const r = await this._poser(vise);
+      if (r === "pose") { this.replacements++; this.dire(`Replacé : ${ancien} -> ${this.ordre.prix}.`); }
+      if (r === "trop petit") return this._finir("rempli", "le reste est sous le minimum d'Hyperliquid (10 $)");
+      return null;
+    }
+    if (this._horsLimite(vise)) return this._finir("ecart", `le prix est sorti de l'écart permis (limite ${this._p(this.limite)})`);
+    const r = await this._poser(vise);
+    if (r === "pose") this.dire(`Ordre posé à ${this.ordre.prix} pour ${this.ordre.taille}.`);
+    if (r === "trop petit") return this._finir(this.rempli > 0 ? "rempli" : "erreur", "taille sous le minimum d'Hyperliquid (10 $)");
+    if (r === "refus" && this.refus === 1) this.dire("Le carnet a bougé au moment de poser, nouvel essai.");
+    return null;
+  }
+
+  async lancer() {
+    this.debut = this.maintenant();
+    let premier;
+    try { premier = await this._carnet(); }
+    catch (e) { return this._finir("erreur", "carnet illisible (" + e.message + ")"); }
+    this.prixDepart = this.achat ? premier.achat : premier.vente;
+    this.limite = this.achat ? this.prixDepart * (1 + this.ecartPct / 100) : this.prixDepart * (1 - this.ecartPct / 100);
+    this.dire(`Départ : ${this.achat ? "achat" : "vente"} de ${tailleEnTexte(this.cible, this.decimales)} ${this.nom}, meilleur prix ${this.prixDepart}, limite ${this._p(this.limite)}.${this.simulation ? " SIMULATION : rien n'est envoyé." : ""}`);
+    this._publier();
+    while (true) {
+      try {
+        const fin = await this._tour();
+        if (fin) return fin;
+        this.echecs = 0;
+      } catch (e) {
+        if (e && e.definitif) return this._finir("erreur", e.message); // refus net d'Hyperliquid : inutile d'insister
+        this.echecs++;
+        this.dire(`Incident réseau (${this.echecs}/5) : ${e && e.message ? e.message : e}.`);
+        if (this.echecs >= 5) {
+          return this._finir("erreur", (this.ordre || this.enAttente)
+            ? "connexion perdue : un ordre est peut-être resté au carnet. Ouvre Hyperliquid et vérifie tes ordres ouverts."
+            : "connexion perdue. Aucun ordre laissé au carnet.");
+        }
+      }
+      this._publier();
+      await this.attendre(HL.PAUSE_MS);
+    }
+  }
+}
+// ============================================================================
+// Interface : écran, réglages, déverrouillage de la clé, lancement de la poursuite.
+// ============================================================================
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const COMPTE_PAR_DEFAUT = ""; // rien de personnel dans la page : l'adresse se saisit dans Réglages
+  const RACCOURCIS_BTC = [0.05, 0.1, 0.2, 0.25];
+  const RACCOURCIS_USD = [500, 1000, 2500, 5000];
+  const EN_TETE = ["BTC", "ETH", "SOL", "HYPE"];
+
+  // ---------- rangement local ----------
+  const stock = {
+    lire(k, defaut) { try { const v = localStorage.getItem(k); return v === null ? defaut : JSON.parse(v); } catch (e) { return defaut; } },
+    ecrire(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  };
+  const stockageOK = (() => { try { localStorage.setItem("alo_essai", "1"); const ok = localStorage.getItem("alo_essai") === "1"; localStorage.removeItem("alo_essai"); return ok; } catch (e) { return false; } })();
+  const dejaVenu = stock.lire("alo_vu", null);
+  if (!dejaVenu) stock.ecrire("alo_vu", Date.now());
+
+  const cfg = Object.assign({ compte: COMPTE_PAR_DEFAUT, montantMax: 15000, ecartPct: 0.3, dureeS: 120, simulation: true, verrouMin: 20, nom: "BTC" }, stock.lire("alo_cfg", {}));
+  const sauverCfg = () => stock.ecrire("alo_cfg", cfg);
+
+  // ---------- état ----------
+  let decalage = 0;                       // heure d'Hyperliquid moins heure du téléphone
+  const heureHL = () => Date.now() + decalage;
+  const api = creerApi((u, o) => fetch(u, o));
+  let cle = null, signataire = null;      // la clé déchiffrée ne vit qu'en mémoire
+  let coffre = stock.lire("alo_coffre", null);
+  let carnet = null, carnetA = 0, position = 0, entree = null, ordresOuverts = null;
+  let univers = [{ nom: "BTC", actif: 0, decimales: 5 }], meta = univers[0];
+  let achat = false, poursuite = null, verrouEcran = null, dernierGeste = Date.now(), enLigne = true;
+
+  // ---------- affichage des nombres ----------
+  const nb = (x, d = 0) => Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const btc = (x) => tailleEnTexte(Math.abs(x), meta.decimales).replace(".", ",");
+  const prx = (x) => { const d = decimalesDePrix(x, meta.decimales); return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d }); };
+  const lireNombre = (t) => { const x = Number(String(t).trim().replace(/\s/g, "").replace(",", ".")); return Number.isFinite(x) ? x : NaN; };
+  const court = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+  const texteSens = (x) => Math.abs(x) < 1e-9 ? "aucune" : (x < 0 ? "short " : "long ") + btc(x) + " " + meta.nom;
+
+  // ---------- journal ----------
+  let lignes = stock.lire("alo_journal", []);
+  function journal(texte) {
+    const h = new Date().toLocaleTimeString("fr-FR");
+    lignes.push(h + "  " + texte);
+    if (lignes.length > 300) lignes = lignes.slice(-300);
+    stock.ecrire("alo_journal", lignes);
+    $("journal").textContent = lignes.slice().reverse().join("\n");
+  }
+  $("journal").textContent = lignes.slice().reverse().join("\n");
+  $("btnViderJournal").addEventListener("click", () => { lignes = []; stock.ecrire("alo_journal", lignes); $("journal").textContent = ""; });
+
+  function message(el, texte, genre) {
+    el.textContent = texte || "";
+    el.className = "message " + (genre || "erreur");
+    el.hidden = !texte;
+  }
+  function ligne(parent, a, b) {
+    const d = document.createElement("div"); d.className = "ligne";
+    const s1 = document.createElement("span"); s1.textContent = a;
+    const s2 = document.createElement("span"); s2.textContent = b;
+    d.append(s1, s2); parent.append(d);
+  }
+
+  // ---------- clé ----------
+  function majPastille() {
+    const p = $("pastille");
+    p.textContent = cfg.simulation ? "SIMULATION" : "RÉEL";
+    p.className = "pastille " + (cfg.simulation ? "simu" : "reel");
+    $("btnVerrou").hidden = !(cle && coffre);
+  }
+  function verrouiller(pourquoi) {
+    if (!cle) return;
+    if (!coffre) return; // clé gardée pour la session seulement : on ne peut pas la retrouver, on la laisse
+    cle.fill(0); cle = null; signataire = null;
+    majPastille();
+    if (pourquoi) journal("Clé verrouillée (" + pourquoi + ").");
+  }
+  function installerCle(octets) {
+    cle = octets;
+    signataire = creerSignataire(cle, { maintenant: heureHL });
+    majPastille();
+  }
+  // Demande le code et déverrouille. Rend true si la clé est disponible.
+  function deverrouiller() {
+    if (cle) return Promise.resolve(true);
+    if (!coffre) return Promise.resolve(false);
+    return new Promise((fini) => {
+      const dlg = $("dlgCode");
+      $("codeSaisi").value = ""; message($("codeErreur"), "");
+      let rendu = false;
+      const rendre = (v) => { if (rendu) return; rendu = true; nettoyer(); if (dlg.open) dlg.close(); fini(v); };
+      async function valider() {
+        const code = $("codeSaisi").value;
+        if (!code) return;
+        $("codeValider").disabled = true;
+        try {
+          const octets = await dechiffrerCle(coffre, code);
+          if (adresseDeCle(octets) !== coffre.adresse) throw new Error("code incorrect");
+          installerCle(octets);
+          rendre(true);
+        } catch (e) { message($("codeErreur"), "Code incorrect."); $("codeSaisi").value = ""; $("codeSaisi").focus(); }
+        finally { $("codeValider").disabled = false; }
+      }
+      const surTouche = (e) => { if (e.key === "Enter") { e.preventDefault(); valider(); } };
+      const retour = () => rendre(false);
+      function nettoyer() {
+        $("codeValider").removeEventListener("click", valider); $("codeRetour").removeEventListener("click", retour);
+        $("codeSaisi").removeEventListener("keydown", surTouche); dlg.removeEventListener("close", retour);
+      }
+      $("codeValider").addEventListener("click", valider); $("codeRetour").addEventListener("click", retour);
+      $("codeSaisi").addEventListener("keydown", surTouche); dlg.addEventListener("close", retour);
+      dlg.showModal(); $("codeSaisi").focus();
+    });
+  }
+  $("btnVerrou").addEventListener("click", () => verrouiller("à ta demande"));
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => { dernierGeste = Date.now(); }, { passive: true }));
+
+  // Vérifie auprès d'Hyperliquid que l'adresse est bien un portefeuille API de ce compte.
+  async function verifierAutorisation(adresse, compte) {
+    const r = await api.info({ type: "userRole", user: adresse });
+    return !!(r && r.role === "agent" && r.data && String(r.data.user).toLowerCase() === compte.toLowerCase());
+  }
+
+  // ---------- réglages ----------
+  function etatCleTexte() {
+    const el = $("rEtatCle");
+    if (coffre) { el.textContent = "Clé enregistrée sur cet appareil : portefeuille API " + court(coffre.adresse) + (cle ? " (déverrouillée)." : " (verrouillée)."); el.className = "message bon"; }
+    else if (cle) { el.textContent = "Clé en mémoire pour cette session seulement : portefeuille API " + court(signataire.adresse) + ". Elle disparaît à la fermeture de la page."; el.className = "message alerte"; }
+    else { el.textContent = "Aucune clé. Sans clé, seul le mode simulation fonctionne."; el.className = "message alerte"; }
+  }
+  function ouvrirReglages() {
+    $("rCompte").value = cfg.compte; $("rCle").value = ""; $("rCode").value = ""; $("rCode2").value = "";
+    $("rMontantMax").value = String(cfg.montantMax); $("rVerrou").value = String(cfg.verrouMin);
+    $("rSimu").checked = cfg.simulation;
+    message($("rMessage"), "");
+    $("rStockage").textContent = stockageOK
+      ? "Enregistrement sur cet appareil : disponible" + (dejaVenu ? " (page déjà ouverte ici le " + new Date(dejaVenu).toLocaleDateString("fr-FR") + ", les réglages sont bien conservés)." : ". Ferme puis rouvre la page une fois pour vérifier que les réglages sont conservés.")
+      : "Enregistrement sur cet appareil : indisponible avec cette façon d'ouvrir la page. La clé ne sera gardée que le temps de la session.";
+    etatCleTexte();
+    $("dlgReglages").showModal();
+  }
+  $("btnReglages").addEventListener("click", ouvrirReglages);
+  $("rFermer").addEventListener("click", () => $("dlgReglages").close());
+
+  function lireCompteSaisi() {
+    const c = $("rCompte").value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(c)) throw new Error("L'adresse du compte doit commencer par 0x et faire 42 caractères.");
+    return c;
+  }
+  $("rEnregistrerCle").addEventListener("click", async () => {
+    const bouton = $("rEnregistrerCle");
+    try {
+      bouton.disabled = true;
+      const compte = lireCompteSaisi();
+      let octets;
+      try { octets = lireCle($("rCle").value); } catch (e) { throw new Error("Clé invalide : " + e.message + "."); }
+      const adresse = adresseDeCle(octets);
+      if (adresse.toLowerCase() === compte.toLowerCase()) {
+        throw new Error("C'est la clé de ton portefeuille principal. Ne la mets jamais ici : crée un portefeuille API sur Hyperliquid et utilise sa clé.");
+      }
+      const code = $("rCode").value;
+      if (stockageOK && (code.length < 6 || code !== $("rCode2").value)) throw new Error("Le code doit faire au moins 6 caractères et être saisi deux fois à l'identique.");
+      message($("rMessage"), "Vérification auprès d'Hyperliquid…", "alerte");
+      let autorise;
+      try { autorise = await verifierAutorisation(adresse, compte); }
+      catch (e) { throw new Error("Vérification impossible (" + e.message + "). Réessaie avec du réseau."); }
+      if (!autorise) throw new Error("Hyperliquid ne reconnaît pas cette clé comme portefeuille API de ce compte. Vérifie que tu l'as bien autorisée (« Authorize API Wallet ») avec ce compte, et qu'elle n'a pas expiré.");
+      cfg.compte = compte; sauverCfg();
+      if (stockageOK) {
+        const c = await chiffrerCle(octets, code);
+        c.adresse = adresse;
+        if (!stock.ecrire("alo_coffre", c)) throw new Error("Impossible d'enregistrer sur cet appareil.");
+        coffre = c;
+      } else { coffre = null; }
+      installerCle(octets);
+      $("rCle").value = ""; $("rCode").value = ""; $("rCode2").value = "";
+      etatCleTexte();
+      message($("rMessage"), "Clé vérifiée : portefeuille API " + court(adresse) + " du compte " + court(compte) + "." + (stockageOK ? " Enregistrée, chiffrée par ton code." : " Gardée pour cette session seulement."), "bon");
+      journal("Clé du portefeuille API " + court(adresse) + " vérifiée et installée.");
+    } catch (e) { message($("rMessage"), e.message); }
+    finally { bouton.disabled = false; }
+  });
+  $("rOublier").addEventListener("click", () => {
+    if (cle) cle.fill(0);
+    cle = null; signataire = null; coffre = null; stock.ecrire("alo_coffre", null);
+    if (!cfg.simulation) { cfg.simulation = true; sauverCfg(); $("rSimu").checked = true; }
+    majPastille(); etatCleTexte();
+    message($("rMessage"), "Clé effacée de cet appareil. Pour la rendre inutilisable partout, retire aussi le portefeuille API dans Hyperliquid.", "alerte");
+    journal("Clé effacée.");
+  });
+  $("rEnregistrer").addEventListener("click", () => {
+    try {
+      const compte = lireCompteSaisi();
+      const tm = lireNombre($("rMontantMax").value), vm = lireNombre($("rVerrou").value);
+      if (!(tm >= 10) || tm > 500000) throw new Error("Montant maximal : entre 10 et 500 000 $.");
+      if (!(vm >= 1) || vm > 240) throw new Error("Verrouillage automatique : entre 1 et 240 minutes.");
+      const simu = $("rSimu").checked;
+      if (!simu && !coffre && !cle) throw new Error("Pour quitter la simulation, enregistre d'abord la clé de ton portefeuille API.");
+      if (compte.toLowerCase() !== cfg.compte.toLowerCase() && (coffre || cle)) {
+        throw new Error("Tu changes de compte : efface d'abord la clé (« Oublier la clé »), elle appartient à l'ancien compte.");
+      }
+      if (cfg.simulation && !simu) journal("Mode RÉEL activé : les ordres partent vraiment.");
+      if (!cfg.simulation && simu) journal("Retour en simulation.");
+      cfg.compte = compte; cfg.montantMax = Math.round(tm); cfg.verrouMin = Math.round(vm); cfg.simulation = simu;
+      sauverCfg(); majPastille(); construirePuces(); majApercu();
+      $("dlgReglages").close();
+      rafraichir(true);
+    } catch (e) { message($("rMessage"), e.message); }
+  });
+
+  // ---------- formulaire ----------
+  function construirePuces() {
+    const zone = $("puces"); zone.textContent = "";
+    const prix = carnet ? carnet.vente : null, enBtc = meta.nom === "BTC";
+    for (const v of (enBtc ? RACCOURCIS_BTC : RACCOURCIS_USD)) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = enBtc ? String(v).replace(".", ",") : nb(v) + " $";
+      const taille = enBtc ? v : (prix ? Number(tailleEnTexte(v / prix, meta.decimales)) : 0);
+      b.disabled = !prix || !(taille > 0) || taille * prix > cfg.montantMax + 1e-6;
+      b.addEventListener("click", () => {
+        const p = carnet ? carnet.vente : null;
+        if (!p) return;
+        $("taille").value = (enBtc ? String(v) : tailleEnTexte(v / p, meta.decimales)).replace(".", ",");
+        surSaisie();
+      });
+      zone.append(b);
+    }
+  }
+  function majSens() {
+    $("sensVente").setAttribute("aria-pressed", String(!achat)); $("sensAchat").setAttribute("aria-pressed", String(achat));
+    const b = $("btnPreparer");
+    b.textContent = achat ? "Préparer l'achat" : "Préparer la vente";
+    b.className = "plein " + (achat ? "acheter" : "vendre");
+    message($("erreurOrdre"), ""); majApercu();
+  }
+  $("sensVente").addEventListener("click", () => { achat = false; majSens(); });
+  $("sensAchat").addEventListener("click", () => { achat = true; majSens(); });
+  const surSaisie = () => { message($("erreurOrdre"), ""); majApercu(); };
+  ["taille", "ecart", "duree"].forEach((id) => $(id).addEventListener("input", surSaisie));
+  $("reduire").addEventListener("change", surSaisie);
+  $("ecart").value = String(cfg.ecartPct).replace(".", ","); $("duree").value = String(cfg.dureeS);
+
+  // Lit et contrôle le formulaire. Rend { erreur } ou la demande complète.
+  function lireDemande() {
+    const taille = lireNombre($("taille").value), ecartPct = lireNombre($("ecart").value), dureeS = lireNombre($("duree").value);
+    const reduire = $("reduire").checked;
+    if (!(taille > 0)) return { vide: true };
+    if (Number(tailleEnTexte(taille, meta.decimales)) !== taille) return { erreur: meta.decimales ? "Au plus " + meta.decimales + " décimales pour la taille sur " + meta.nom + "." : "Sur " + meta.nom + ", la taille est un nombre entier." };
+    if (!(ecartPct >= 0.02 && ecartPct <= 2)) return { erreur: "Écart maximal : entre 0,02 % et 2 %." };
+    if (!(dureeS >= 5 && dureeS <= 900)) return { erreur: "Durée maximale : entre 5 et 900 secondes." };
+    if (!carnet) return { erreur: "Pas encore de prix. Attends la connexion à Hyperliquid." };
+    const prix = achat ? carnet.achat : carnet.vente;
+    if (taille * prix < HL.VALEUR_MIN_USD) return { erreur: "Hyperliquid refuse les ordres de moins de 10 $." };
+    if (taille * prix > cfg.montantMax) return { erreur: "Montant au-dessus de ton maximum (" + nb(cfg.montantMax) + " $). Tu peux le changer dans Réglages." };
+    const apres = position + (achat ? taille : -taille);
+    const reduit = Math.abs(position) > 1e-9 && (position > 0) !== achat && taille <= Math.abs(position) + 1e-9;
+    if (reduire && !reduit) {
+      return { erreur: "« Réduire seulement » ne colle pas : cet ordre ne réduit pas ta position actuelle (" + texteSens(position) + ")." };
+    }
+    const limite = achat ? prix * (1 + ecartPct / 100) : prix * (1 - ecartPct / 100);
+    return { taille, ecartPct, dureeS, reduire, prix, apres, limite, achat };
+  }
+  function majApercu() {
+    const d = lireDemande(), el = $("apercu");
+    if (d.vide) { el.textContent = ""; return; }
+    if (d.erreur) { el.textContent = d.erreur; return; }
+    el.textContent = "Environ " + nb(d.taille * d.prix) + " $ · position après : " + texteSens(d.apres) + " · frais maker.";
+  }
+
+  $("btnPreparer").addEventListener("click", async () => {
+    if (!cfg.compte) return message($("erreurOrdre"), "Indique d'abord l'adresse de ton compte dans Réglages.");
+    const d = lireDemande();
+    if (d.vide) return message($("erreurOrdre"), "Indique une taille.");
+    if (d.erreur) return message($("erreurOrdre"), d.erreur);
+    if (Date.now() - carnetA > 6000) return message($("erreurOrdre"), "Le prix affiché date de plus de 6 secondes. Attends le retour de la connexion.");
+    if (!cfg.simulation) {
+      if (!coffre && !cle) return message($("erreurOrdre"), "Aucune clé enregistrée. Ajoute-la dans Réglages, ou repasse en simulation.");
+      if (!(await deverrouiller())) return;
+    }
+    const dlg = $("dlgConfirmer"), zone = $("cLignes");
+    $("cTitre").textContent = (cfg.simulation ? "Simulation : " : "") + (d.achat ? "acheter " : "vendre ") + btc(d.taille) + " " + meta.nom;
+    zone.textContent = "";
+    ligne(zone, "Montant", "≈ " + nb(d.taille * d.prix) + " $ à " + prx(d.prix));
+    ligne(zone, "Position", texteSens(position) + " → " + texteSens(d.apres));
+    ligne(zone, "Type", "ALO (maker), replacé tant que nécessaire" + (d.reduire ? ", réduction seule" : ""));
+    ligne(zone, "Abandon", "si le prix passe " + (d.achat ? "au-dessus de " : "sous ") + prx(d.limite) + ", ou après " + d.dureeS + " s");
+    message($("cAvert"), cfg.simulation ? "Mode simulation : rien ne sera envoyé à Hyperliquid." : "Ordre réel sur le compte " + court(cfg.compte) + ".", "alerte");
+    const envoyer = $("cEnvoyer");
+    envoyer.className = d.achat ? "acheter" : "vendre"; envoyer.style.fontWeight = "700";
+    envoyer.textContent = cfg.simulation ? "Lancer la simulation" : "Envoyer";
+    dlg.returnValue = "";
+    dlg.showModal();
+    dlg._demande = d;
+  });
+  $("cRetour").addEventListener("click", () => $("dlgConfirmer").close());
+  $("cEnvoyer").addEventListener("click", () => {
+    const dlg = $("dlgConfirmer"), d = dlg._demande;
+    dlg.close();
+    if (d && !poursuite) lancerPoursuite(d);
+  });
+
+  // ---------- poursuite ----------
+  async function lancerPoursuite(d) {
+    cfg.ecartPct = d.ecartPct; cfg.dureeS = d.dureeS; sauverCfg();
+    if (!cfg.simulation && !signataire) return message($("erreurOrdre"), "Clé verrouillée. Recommence.");
+    $("vueOrdre").hidden = true; $("vueFin").hidden = true; $("vuePoursuite").hidden = false; $("marche").disabled = true;
+    $("pTitre").textContent = (cfg.simulation ? "Simulation · " : "") + (d.achat ? "achat" : "vente") + " en cours";
+    $("pJauge").style.background = d.achat ? "var(--achat)" : "var(--vente)";
+    $("btnArreter").disabled = false; $("btnArreter").textContent = "Arrêter et annuler l'ordre";
+    try { if (navigator.wakeLock) verrouEcran = await navigator.wakeLock.request("screen"); } catch (e) { verrouEcran = null; }
+    const simulation = cfg.simulation;
+    poursuite = new Poursuite({
+      api, signataire: simulation ? null : signataire, compte: cfg.compte, actif: meta.actif, decimales: meta.decimales, nom: meta.nom,
+      achat: d.achat, taille: d.taille, reduire: d.reduire, ecartPct: d.ecartPct, dureeS: d.dureeS, simulation,
+      heure: heureHL, surHeure: (t) => { decalage = t - Date.now(); },
+      surEtat: afficherPoursuite, dire: journal,
+      memoriser: (m) => { if (!simulation) stock.ecrire("alo_memo", m); },
+    });
+    const p = poursuite;
+    let fin;
+    try { fin = await p.lancer(); }
+    catch (e) { fin = { raison: "erreur", detail: "erreur inattendue : " + (e && e.message ? e.message : e), rempli: p.rempli, cible: p.cible, ordreLaisse: !!(p.ordre || p.enAttente) }; }
+    try { if (verrouEcran) await verrouEcran.release(); } catch (e) {}
+    verrouEcran = null;
+    await afficherFin(p, fin, simulation);
+    poursuite = null;
+    rafraichir(true);
+  }
+  function afficherPoursuite(e) {
+    if (e.carnet) { carnet = e.carnet; carnetA = Date.now(); afficherPrix(); }
+    $("pRempli").textContent = btc(e.rempli) + " / " + btc(e.cible) + " " + meta.nom;
+    $("pJauge").style.width = Math.min(100, (e.rempli / e.cible) * 100).toFixed(1) + "%";
+    $("pOrdre").textContent = e.enAttente ? "envoi en cours de vérification…" : e.ordre ? btc(e.ordre.reste) + " à " + prx(e.ordre.prix) : "aucun";
+    $("pReplace").textContent = String(e.replacements);
+    $("pLimite").textContent = e.limite ? (e.achat ? "au-dessus de " : "sous ") + prx(e.limite) : "—";
+    if (e.debut) $("pTemps").textContent = Math.max(0, Math.ceil((e.dureeMs - (Date.now() - e.debut)) / 1000)) + " s";
+  }
+  $("btnArreter").addEventListener("click", () => {
+    if (!poursuite) return;
+    poursuite.arreter();
+    $("btnArreter").disabled = true; $("btnArreter").textContent = "Arrêt en cours…";
+    journal("Arrêt demandé.");
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && poursuite && !poursuite.fin && !poursuite.arretDemande) {
+      poursuite.arreter();
+      journal("Page passée en arrière-plan : arrêt demandé, l'ordre en attente est annulé.");
+    }
+    if (!document.hidden) rafraichir(true);
+  });
+
+  async function afficherFin(p, fin, simulation) {
+    $("vuePoursuite").hidden = true; $("vueFin").hidden = false;
+    const titres = { rempli: "Rempli", arrete: "Arrêté", delai: "Durée dépassée", ecart: "Prix trop loin", erreur: "Interrompu" };
+    const complet = fin.rempli >= fin.cible - p.seuil;
+    $("fTitre").textContent = (simulation ? "Simulation · " : "") + (titres[fin.raison] || fin.raison);
+    $("fTitre").style.color = fin.raison === "erreur" ? "var(--vente)" : complet ? "var(--achat)" : "var(--alerte)";
+    message($("fDetail"), fin.detail ? fin.detail.charAt(0).toUpperCase() + fin.detail.slice(1) + (/[.!?]$/.test(fin.detail) ? "" : ".") : "", fin.raison === "erreur" ? "erreur" : "alerte");
+    const zone = $("fLignes"); zone.textContent = "";
+    ligne(zone, p.achat ? "Acheté" : "Vendu", btc(fin.rempli) + " sur " + btc(fin.cible) + " " + meta.nom);
+    ligne(zone, "Ordres posés", String(p.ordres.length) + " (" + p.replacements + " replacement" + (p.replacements > 1 ? "s" : "") + ")");
+    ligne(zone, "Durée", Math.round((Date.now() - p.debut) / 1000) + " s");
+    journal("Fin : " + (titres[fin.raison] || fin.raison) + ", " + btc(fin.rempli) + " sur " + btc(fin.cible) + " " + meta.nom + (fin.detail ? " (" + fin.detail + ")" : "") + ".");
+    if (!simulation && fin.rempli > 0) {
+      // Prix moyen et frais réels, lus dans les exécutions du compte.
+      try {
+        const execs = await api.info({ type: "userFillsByTime", user: cfg.compte, startTime: Math.floor(p.debut + decalage - 5000) });
+        const miens = (execs || []).filter((f) => p.ordres.includes(f.oid));
+        const q = miens.reduce((s, f) => s + Number(f.sz), 0);
+        if (q > 0) {
+          const moyen = miens.reduce((s, f) => s + Number(f.sz) * Number(f.px), 0) / q;
+          const frais = miens.reduce((s, f) => s + Number(f.fee), 0);
+          const dm = Math.min(6, decimalesDePrix(moyen, meta.decimales) + 1), moyenTexte = nb(moyen, dm);
+          ligne(zone, "Prix moyen", moyenTexte);
+          ligne(zone, "Frais", nb(frais, 2) + " $" + (miens.every((f) => f.crossed === false) ? " (tout en maker)" : ""));
+          journal("Prix moyen " + moyenTexte + ", frais " + nb(frais, 2) + " $.");
+        }
+      } catch (e) { ligne(zone, "Prix moyen", "à lire dans Hyperliquid"); }
+    }
+    if (!fin.ordreLaisse && !simulation) stock.ecrire("alo_memo", null);
+  }
+  $("btnNouveau").addEventListener("click", () => { $("vueFin").hidden = true; $("vueOrdre").hidden = false; $("marche").disabled = false; majApercu(); });
+
+  // ---------- reprise après une coupure ----------
+  async function controlerReprise() {
+    const memo = stock.lire("alo_memo", null);
+    if (!memo || poursuite || !cfg.compte) return;
+    try {
+      const r = await api.info({ type: "orderStatus", user: cfg.compte, oid: memo.oid || memo.cloid });
+      if (r && r.status === "order" && r.order && r.order.status === "open") {
+        const o = r.order.order;
+        memo.oid = o.oid; stock.ecrire("alo_memo", memo);
+        $("repriseTexte").textContent = "Un ordre d'une poursuite interrompue est encore au carnet : " + (o.side === "B" ? "achat" : "vente") + " de " + String(o.sz).replace(".", ",") + " " + o.coin + " à " + sansZeros(String(o.limitPx)).replace(".", ",") + ".";
+        memo.nom = o.coin; stock.ecrire("alo_memo", memo);
+        $("bandeauReprise").hidden = false;
+      } else if (r && r.status === "unknownOid" && Date.now() - (memo.t || 0) < 20000) {
+        // trop tôt pour conclure : l'envoi peut encore arriver
+      } else {
+        stock.ecrire("alo_memo", null); $("bandeauReprise").hidden = true;
+        if (r && r.status === "order") journal("Poursuite interrompue : son dernier ordre n'est plus au carnet (état « " + r.order.status + " »).");
+      }
+    } catch (e) { /* on réessaiera au prochain rafraîchissement */ }
+  }
+  $("repriseGarder").addEventListener("click", () => { stock.ecrire("alo_memo", null); $("bandeauReprise").hidden = true; journal("Ordre de la poursuite interrompue laissé au carnet, à ta demande."); });
+  $("repriseAnnuler").addEventListener("click", async () => {
+    const memo = stock.lire("alo_memo", null);
+    if (!memo || !memo.oid) return;
+    const marche = univers.find((m) => m.nom === (memo.nom || "BTC"));
+    if (!marche) { $("repriseTexte").textContent = "Marché " + memo.nom + " introuvable. Annule cet ordre dans Hyperliquid."; return; }
+    if (!(await deverrouiller())) return;
+    $("repriseAnnuler").disabled = true;
+    try {
+      const rep = lireReponseAnnulation(await api.echange(signataire.charge(actionAnnuler(marche.actif, memo.oid))));
+      if (rep.erreur) throw new Error(rep.erreur);
+      journal(rep.ok ? "Ordre de la poursuite interrompue annulé." : "Cet ordre n'était déjà plus au carnet.");
+      stock.ecrire("alo_memo", null); $("bandeauReprise").hidden = true;
+      rafraichir(true);
+    } catch (e) { $("repriseTexte").textContent = "Annulation impossible : " + e.message + ". Annule-le dans Hyperliquid."; }
+    finally { $("repriseAnnuler").disabled = false; }
+  });
+
+  // ---------- rafraîchissement de l'écran ----------
+  function afficherPrix() {
+    $("pxAchat").textContent = carnet ? prx(carnet.achat) : "—";
+    $("pxVente").textContent = carnet ? prx(carnet.vente) : "—";
+  }
+  let enCours = false, tours = 0;
+  async function rafraichir(complet) {
+    if (enCours || poursuite || document.hidden) return;
+    enCours = true;
+    try {
+      const voulu = meta.nom, sansPrix = !carnet;
+      const brut = await api.info({ type: "l2Book", coin: voulu });
+      if (voulu !== meta.nom) return; // le marché a changé pendant la lecture
+      if (brut && brut.time) decalage = brut.time - Date.now();
+      carnet = meilleursPrix(brut); carnetA = Date.now(); afficherPrix();
+      if (sansPrix) construirePuces();
+      if (!cfg.compte) {
+        position = 0; entree = null; ordresOuverts = null;
+        $("posTexte").textContent = "adresse du compte à indiquer dans Réglages"; $("ordresTexte").textContent = "—";
+        if (!enLigne) { enLigne = true; $("bandeauHorsLigne").hidden = true; }
+        majApercu();
+        return;
+      }
+      const etat = await api.info({ type: "clearinghouseState", user: cfg.compte });
+      if (voulu !== meta.nom) return;
+      const p = ((etat && etat.assetPositions) || []).map((x) => x.position).find((x) => x.coin === voulu);
+      position = p ? Number(p.szi) : 0; entree = p ? Number(p.entryPx) : null;
+      $("posTexte").textContent = texteSens(position) + (p ? " · entrée " + prx(entree) : "");
+      if (complet || tours % 5 === 0) {
+        const oo = await api.info({ type: "frontendOpenOrders", user: cfg.compte });
+        if (voulu !== meta.nom) return;
+        ordresOuverts = (oo || []).filter((o) => o.coin === voulu);
+        $("ordresTexte").textContent = ordresOuverts.length
+          ? ordresOuverts.slice(0, 3).map((o) => (o.side === "B" ? "achat " : "vente ") + String(o.sz).replace(".", ",") + " à " + prx(Number(o.limitPx))).join(" · ") + (ordresOuverts.length > 3 ? " · +" + (ordresOuverts.length - 3) : "")
+          : "aucun";
+        await controlerReprise();
+      }
+      tours++;
+      if (!enLigne) { enLigne = true; $("bandeauHorsLigne").hidden = true; }
+      majApercu();
+    } catch (e) {
+      enLigne = false;
+      message($("bandeauHorsLigne"), "Hyperliquid injoignable (" + (e && e.message ? e.message : e) + "). Nouvel essai dans quelques secondes.");
+    } finally { enCours = false; }
+  }
+  function choisirMarche(nom, premierPassage) {
+    meta = univers.find((m) => m.nom === nom) || univers[0];
+    $("marche").value = meta.nom;
+    if (cfg.nom !== meta.nom) { cfg.nom = meta.nom; sauverCfg(); }
+    carnet = null; carnetA = 0; position = 0; entree = null; ordresOuverts = null;
+    $("tailleLabel").textContent = "Taille en " + meta.nom;
+    $("taille").placeholder = meta.nom === "BTC" ? "0,25" : "";
+    $("posTexte").textContent = "—"; $("ordresTexte").textContent = "—";
+    if (!premierPassage) { $("taille").value = ""; $("reduire").checked = false; }
+    message($("erreurOrdre"), ""); afficherPrix(); construirePuces(); majApercu();
+  }
+  async function lireMeta() {
+    try {
+      const m = await api.info({ type: "meta" });
+      const liste = m.universe.map((u, i) => ({ nom: u.name, actif: i, decimales: u.szDecimals, retire: !!u.isDelisted })).filter((u) => !u.retire);
+      if (!liste.length) throw new Error("liste vide");
+      const rang = (n) => { const k = EN_TETE.indexOf(n); return k < 0 ? EN_TETE.length : k; };
+      liste.sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
+      univers = liste;
+      const sel = $("marche"); sel.textContent = "";
+      for (const u of univers) { const o = document.createElement("option"); o.value = u.nom; o.textContent = u.nom; sel.append(o); }
+    } catch (e) { /* liste des marchés illisible : BTC seul reste proposé, avec ses valeurs connues */ }
+    choisirMarche(cfg.nom, true);
+  }
+  $("marche").addEventListener("change", () => { if (!poursuite) { choisirMarche($("marche").value, false); enCours = false; rafraichir(true); } });
+  setInterval(() => {
+    rafraichir(false);
+    if (poursuite && !poursuite.fin) afficherPoursuite(poursuite.etat());
+    if (cle && coffre && !poursuite && Date.now() - dernierGeste > cfg.verrouMin * 60000) verrouiller("inactivité");
+  }, 3000);
+  setInterval(() => { if (poursuite && !poursuite.fin && poursuite.debut) $("pTemps").textContent = Math.max(0, Math.ceil((poursuite.dureeMs - (Date.now() - poursuite.debut)) / 1000)) + " s"; }, 500);
+
+  // ---------- démarrage ----------
+  if (!coffre && !cfg.simulation) { cfg.simulation = true; sauverCfg(); }
+  construirePuces(); majSens(); majPastille();
+  lireMeta().then(() => rafraichir(true));
+  if (!cfg.compte) ouvrirReglages();
+})();
+</script>
+</body>
+</html>
